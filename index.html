@@ -34,7 +34,7 @@ a{color:#FFC83D}
 <script>
 var SB_URL = 'https://eqrwgycokydlxawhpcnp.supabase.co';
 var SB_KEY = 'sb_publishable_RA94hrzTN7L-r2ZWdp7_4Q_4f_0jgCn';
-var state = { screen: 'home', restaurants: null, soirees: null, menus: null, rest: null, soiree: null, error: '', session: null, profile: null, msg: '', busy: false, form: {}, activity: {}, month: '' };
+var state = { screen: 'home', restaurants: null, soirees: null, menus: null, rest: null, soiree: null, error: '', session: null, profile: null, msg: '', busy: false, form: {}, activity: {}, month: '', sel: '', nb: 1, done: null };
 
 function saveSession(s){ try { if (s) localStorage.setItem('cotable_s', JSON.stringify(s)); else localStorage.removeItem('cotable_s'); } catch(e){} }
 function loadSession(){ try { return JSON.parse(localStorage.getItem('cotable_s') || 'null'); } catch(e){ return null; } }
@@ -171,18 +171,35 @@ function viewSoiree(){
   else if (!state.menus) h += '<p class="muted">Chargement…</p>';
   else if (!state.menus.length) h += '<p class="muted">Les menus arrivent bientôt.</p>';
   else state.menus.forEach(function(m){
-    h += '<div class="card" style="cursor:default"><span class="pill">Menu ' + esc(m.letter) + '</span> <span style="font-weight:800;font-size:18px">' + esc(m.name) + '</span>';
-    h += '<p class="muted" style="margin:8px 0">' + esc(m.description || '') + '</p>';
-    h += '<span class="price">' + esc(m.price_mad) + ' MAD</span><br><span class="muted">Hors boisson</span></div>';
+    var on = state.sel === m.letter;
+    h += '<button class="card" data-act="pick" data-l="' + esc(m.letter) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="' + (on ? 'border-color:#FF2E93;' : '') + '"><span class="pill">Menu ' + esc(m.letter) + '</span> <span style="font-weight:800;font-size:18px">' + esc(m.name) + '</span>' + (on ? ' <span style="color:#FF2E93;font-weight:800">✓ Choisi</span>' : '');
+    h += '<span class="muted" style="display:block;margin:8px 0">' + esc(m.description || '') + '</span>';
+    h += '<span class="price">' + esc(m.price_mad) + ' MAD</span><br><span class="muted">Hors boisson · par personne</span></button>';
   });
   h += '<p class="muted" style="margin:6px 0 16px">Frais de service : ' + esc(fee) + ' MAD par personne.</p>';
   if (!state.session) h += '<button data-act="login" style="width:100%;min-height:54px;border:0;border-radius:16px;background:#FF2E93;color:#FFFFFF;font-weight:800;font-size:17px">Connecte-toi pour réserver</button>';
-  else h += '<button disabled style="width:100%;min-height:54px;border:0;border-radius:16px;background:#4A2A8A;color:#CBB8F0;font-weight:800;font-size:17px">Réserver : bientôt disponible</button>';
+  else {
+    var cur = null; (state.menus || []).forEach(function(m){ if (m.letter === state.sel) cur = m; });
+    var total = cur ? (Number(cur.price_mad) + fee) * state.nb : 0;
+    h += '<h3 style="font-size:20px;margin:8px 0 10px">Nombre de personnes</h3>';
+    h += '<div style="display:flex;align-items:center;gap:16px;margin:0 0 16px"><button data-act="nb" data-d="-1" aria-label="Moins" style="width:52px;height:52px;border-radius:16px;border:2px solid #4A2A8A;background:#2B1356;color:#FFC83D;font-size:26px;font-weight:800">−</button><b style="font-size:26px;min-width:30px;text-align:center">' + state.nb + '</b><button data-act="nb" data-d="1" aria-label="Plus" style="width:52px;height:52px;border-radius:16px;border:2px solid #4A2A8A;background:#2B1356;color:#FFC83D;font-size:26px;font-weight:800">+</button></div>';
+    if (cur) h += '<p style="margin:0 0 12px;font-weight:800;font-size:18px">Total : <span style="color:#FFC83D">' + total + ' MAD</span> <span class="muted" style="font-weight:400">(menu + frais de service)</span></p>';
+    if (state.msg) h += '<div class="err" style="margin-bottom:12px">' + esc(state.msg) + '</div>';
+    h += '<button data-act="book" style="width:100%;min-height:54px;border:0;border-radius:16px;background:' + (cur && !state.busy ? '#FF2E93' : '#4A2A8A') + ';color:' + (cur ? '#FFFFFF' : '#CBB8F0') + ';font-weight:800;font-size:17px">' + (state.busy ? 'Enregistrement…' : (cur ? 'Réserver' : 'Choisis un menu')) + '</button>';
+  }
   h += '</div>' + footer();
   return h;
 }
 
 
+function viewDone(){
+  var d = state.done, r = state.rest;
+  var h = topBar() + '<div class="pad"><h2 style="font-size:30px;color:#FFC83D;margin:8px 0 12px">Demande enregistrée</h2>';
+  h += '<div class="card" style="cursor:default"><span class="pill">En attente</span><p style="margin:10px 0 4px;font-weight:800;font-size:18px">' + esc(r.name) + '</p><p style="margin:0 0 4px">' + esc(fmtDate(d.date)) + '</p><p style="margin:0 0 4px">Menu ' + esc(d.letter) + ' · ' + esc(d.name) + '</p><p style="margin:0 0 8px">' + esc(d.nb) + ' personne' + (d.nb > 1 ? 's' : '') + '</p><span class="price">' + esc(d.total) + ' MAD</span></div>';
+  h += '<p class="muted" style="margin:0 0 16px">Ta place sera confirmée après réception de ton paiement par virement. Les coordonnées de virement et l\'envoi du reçu (sous 2 heures) arrivent très bientôt.</p>';
+  h += '<button data-act="home" style="width:100%;min-height:54px;border:0;border-radius:16px;background:#FF2E93;color:#FFFFFF;font-weight:800;font-size:17px">Retour à l\'accueil</button>';
+  return h + '</div>' + footer();
+}
 var INPUT = 'width:100%;min-height:50px;padding:0 14px;border:2px solid #4A2A8A;border-radius:14px;background:#2B1356;color:#FFFFFF;font-size:16px;font-family:inherit;margin:0 0 12px';
 function viewLogin(){
   var h = topBar() + '<div class="pad"><button class="back" data-act="home">Retour</button>';
@@ -213,7 +230,7 @@ function viewProfile(){
 
 function render(){
   var app = document.getElementById('app');
-  var h = state.screen === 'home' ? viewHome() : (state.screen === 'rest' ? viewRest() : (state.screen === 'soiree' ? viewSoiree() : (state.screen === 'login' ? viewLogin() : viewProfile())));
+  var h = state.screen === 'home' ? viewHome() : (state.screen === 'rest' ? viewRest() : (state.screen === 'soiree' ? viewSoiree() : (state.screen === 'login' ? viewLogin() : (state.screen === 'done' ? viewDone() : viewProfile()))));
   app.innerHTML = h;
   window.scrollTo(0, 0);
 }
@@ -231,6 +248,9 @@ document.addEventListener('click', function(e){
   else if (act === 'rest') { openRest(state.restaurants[i]); }
   else if (act === 'rest-back') { state.screen = 'rest'; state.error = ''; render(); }
   else if (act === 'soiree') { openSoiree(state.soirees[i]); }
+  else if (act === 'pick') { state.sel = el.getAttribute('data-l'); state.msg = ''; render(); }
+  else if (act === 'nb') { state.nb = Math.max(1, Math.min(4, state.nb + (+el.getAttribute('data-d')))); render(); }
+  else if (act === 'book') { book(); }
   else if (act === 'cal') { state.month = shiftMonth(state.month, +el.getAttribute('data-d')); render(); }
 });
 
@@ -250,13 +270,33 @@ function openRest(r){
     .catch(function(err){ state.error = 'Impossible de charger les soirées. ' + err.message; render(); });
 }
 function openSoiree(s){
-  state.soiree = s; state.menus = null; state.error = ''; state.screen = 'soiree'; render();
+  state.soiree = s; state.menus = null; state.error = ''; state.msg = ''; state.sel = ''; state.nb = 1; state.screen = 'soiree'; render();
   q('menus?select=letter,name,description,price_mad&restaurant_id=eq.' + encodeURIComponent(state.rest.id) + '&order=letter')
     .then(function(rows){ state.menus = rows; render(); })
     .catch(function(err){ state.error = 'Impossible de charger les menus. ' + err.message; render(); });
 }
 
 
+function book(){
+  var u = state.session && jwtUser(state.session.access_token);
+  if (!u) { state.screen = 'login'; state.msg = ''; render(); return; }
+  var cur = null; (state.menus || []).forEach(function(m){ if (m.letter === state.sel) cur = m; });
+  if (!cur) { state.msg = 'Choisis d\'abord un menu.'; render(); return; }
+  if (state.busy) return;
+  var fee = Number(state.rest.service_fee || 0), total = (Number(cur.price_mad) + fee) * state.nb;
+  var body = { soiree_id: state.soiree.id, profile_id: u.id, nb_personnes: state.nb, menu: cur.letter, total_mad: total };
+  state.busy = true; state.msg = ''; render();
+  refreshIfNeeded().then(function(){
+    return authFetch('/rest/v1/reservations', { method: 'POST', headers: { 'Content-Type': 'application/json', Prefer: 'return=minimal' }, body: JSON.stringify(body) });
+  }).then(function(r){
+    state.busy = false;
+    if (r.status === 409) { state.msg = 'Tu as déjà une réservation pour cette soirée.'; render(); return; }
+    if (r.status === 401 || r.status === 403) { state.msg = 'Reconnecte-toi pour réserver (erreur ' + r.status + ').'; render(); return; }
+    if (!r.ok) { state.msg = 'Réservation impossible (erreur ' + r.status + ').'; render(); return; }
+    state.done = { date: state.soiree.date, letter: cur.letter, name: cur.name, nb: state.nb, total: total };
+    state.activity[state.soiree.id] = true; state.screen = 'done'; render();
+  }).catch(function(){ state.busy = false; state.msg = 'Réservation impossible. Vérifie ta connexion.'; render(); });
+}
 function val(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; }
 function sendLink(){
   var email = val('em'); state.form.em = email;
