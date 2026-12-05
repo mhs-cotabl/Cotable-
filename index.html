@@ -34,7 +34,7 @@ a{color:#FFC83D}
 <script>
 var SB_URL = 'https://eqrwgycokydlxawhpcnp.supabase.co';
 var SB_KEY = 'sb_publishable_RA94hrzTN7L-r2ZWdp7_4Q_4f_0jgCn';
-var state = { screen: 'home', restaurants: null, soirees: null, menus: null, rest: null, soiree: null, error: '', session: null, profile: null, msg: '', busy: false, form: {} };
+var state = { screen: 'home', restaurants: null, soirees: null, menus: null, rest: null, soiree: null, error: '', session: null, profile: null, msg: '', busy: false, form: {}, activity: {}, month: '' };
 
 function saveSession(s){ try { if (s) localStorage.setItem('cotable_s', JSON.stringify(s)); else localStorage.removeItem('cotable_s'); } catch(e){} }
 function loadSession(){ try { return JSON.parse(localStorage.getItem('cotable_s') || 'null'); } catch(e){ return null; } }
@@ -106,7 +106,7 @@ function viewHome(){
   else if (!state.restaurants) h += '<p class="muted">Chargement…</p>';
   else if (!state.restaurants.length) h += '<p class="muted">Aucun restaurant pour le moment.</p>';
   else state.restaurants.forEach(function(r, i){
-    h += '<button class="card" data-act="rest" data-i="' + i + '"><span style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:22px">' + esc(r.name) + '</span><br><span class="muted">Gamme ' + esc(gammeLabel(r.gamme)) + '</span>';
+    h += '<button class="card" data-act="rest" data-i="' + i + '"><span style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:22px">' + esc(r.name) + '</span>';
     if (r.google_note) h += '<br><span style="color:#FFC83D">★ ' + esc(String(r.google_note).replace('.', ',')) + '</span> <span class="muted">sur Google</span>';
     h += '</button>';
   });
@@ -114,17 +114,47 @@ function viewHome(){
   return h;
 }
 
+function monthLabel(ym){ var p = ym.split('-'); return MOIS[+p[1]-1].charAt(0).toUpperCase() + MOIS[+p[1]-1].slice(1) + ' ' + p[0]; }
+function shiftMonth(ym, d){ var p = ym.split('-'); var t = new Date(Date.UTC(+p[0], +p[1]-1+d, 1)); return t.getUTCFullYear() + '-' + ('0' + (t.getUTCMonth()+1)).slice(-2); }
+var CLOSED = ['complet','full','closed','ferme','annule','cancelled'];
 function viewRest(){
   var r = state.rest;
   var h = topBar() + '<div class="pad"><button class="back" data-act="home">Retour</button>';
   h += '<h2 style="font-size:30px;color:#FFC83D;margin:8px 0 4px">' + esc(r.name) + '</h2>';
-  h += '<p class="muted" style="margin:0 0 18px">Choisis la date de ta soirée.</p>';
+  var crowd = (state.soirees || []).some(function(s){ return state.activity[s.id]; });
+  if (crowd) h += '<p style="margin:0 0 10px"><span class="pill">● Déjà du monde</span></p>';
+  h += '<p class="muted" style="margin:0 0 14px">Choisis la date de ta soirée.</p>';
   if (state.error) h += '<div class="err">' + esc(state.error) + '</div>';
   else if (!state.soirees) h += '<p class="muted">Chargement…</p>';
   else if (!state.soirees.length) h += '<p class="muted">Aucune soirée prévue pour le moment.</p>';
-  else state.soirees.forEach(function(s, i){
-    h += '<button class="card" data-act="soiree" data-i="' + i + '"><span style="font-weight:800;font-size:18px">' + esc(fmtDate(s.date)) + '</span><br><span class="muted">Arrivée à ' + esc(s.arrival_time || 'à confirmer') + ' · ' + esc(s.places) + ' places</span></button>';
-  });
+  else {
+    var byDate = {};
+    state.soirees.forEach(function(s, i){ byDate[s.date] = i; });
+    var ym = state.month, p = ym.split('-');
+    var first = new Date(Date.UTC(+p[0], +p[1]-1, 1));
+    var lead = (first.getUTCDay() + 6) % 7;
+    var days = new Date(Date.UTC(+p[0], +p[1], 0)).getUTCDate();
+    h += '<div class="card" style="cursor:default;padding:14px">';
+    h += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px"><button class="back" data-act="cal" data-d="-1" aria-label="Mois précédent" style="min-width:44px">‹</button><b style="font-size:18px">' + esc(monthLabel(ym)) + '</b><button class="back" data-act="cal" data-d="1" aria-label="Mois suivant" style="min-width:44px">›</button></div>';
+    h += '<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;text-align:center">';
+    ['L','M','M','J','V','S','D'].forEach(function(d){ h += '<div class="muted" style="font-size:12px">' + d + '</div>'; });
+    for (var k = 0; k < lead; k++) h += '<div></div>';
+    for (var d = 1; d <= days; d++) {
+      var iso = ym + '-' + ('0' + d).slice(-2);
+      var idx = byDate[iso];
+      var base = 'min-height:42px;border-radius:12px;border:0;font-weight:800;font-size:15px;font-family:inherit;';
+      if (idx === undefined || CLOSED.indexOf(String(state.soirees[idx].status || '').toLowerCase()) >= 0) {
+        h += '<div style="' + base + 'background:#24104A;color:#6E5A9E;display:flex;align-items:center;justify-content:center">' + d + '</div>';
+      } else {
+        var busy = state.activity[state.soirees[idx].id];
+        var col = busy ? 'background:#FFC83D;color:#1B0B3A;' : 'background:#FF2E93;color:#FFFFFF;';
+        h += '<button data-act="soiree" data-i="' + idx + '" aria-label="' + esc(fmtDate(iso)) + (busy ? ', déjà du monde' : ', disponible') + '" style="' + base + col + 'cursor:pointer">' + d + '</button>';
+      }
+    }
+    h += '</div>';
+    h += '<div class="muted" style="margin-top:12px;display:flex;flex-wrap:wrap;gap:12px;font-size:13px"><span><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#FF2E93;vertical-align:-1px"></span> Table disponible</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#FFC83D;vertical-align:-1px"></span> Déjà du monde</span><span><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#24104A;border:1px solid #4A2A8A;vertical-align:-1px"></span> Pas de table</span></div>';
+    h += '</div>';
+  }
   h += '</div>' + footer();
   return h;
 }
@@ -151,6 +181,7 @@ function viewSoiree(){
   h += '</div>' + footer();
   return h;
 }
+
 
 var INPUT = 'width:100%;min-height:50px;padding:0 14px;border:2px solid #4A2A8A;border-radius:14px;background:#2B1356;color:#FFFFFF;font-size:16px;font-family:inherit;margin:0 0 12px';
 function viewLogin(){
@@ -200,13 +231,22 @@ document.addEventListener('click', function(e){
   else if (act === 'rest') { openRest(state.restaurants[i]); }
   else if (act === 'rest-back') { state.screen = 'rest'; state.error = ''; render(); }
   else if (act === 'soiree') { openSoiree(state.soirees[i]); }
+  else if (act === 'cal') { state.month = shiftMonth(state.month, +el.getAttribute('data-d')); render(); }
 });
 
 function openRest(r){
-  state.rest = r; state.soirees = null; state.error = ''; state.screen = 'rest'; render();
+  state.rest = r; state.soirees = null; state.activity = {}; state.error = ''; state.screen = 'rest'; render();
   var today = new Date().toISOString().slice(0, 10);
   q('soirees?select=id,date,arrival_time,places,status&restaurant_id=eq.' + encodeURIComponent(r.id) + '&date=gte.' + today + '&order=date')
-    .then(function(rows){ state.soirees = rows; render(); })
+    .then(function(rows){
+      state.soirees = rows;
+      state.month = (rows.length ? rows[0].date : today).slice(0, 7);
+      render();
+      return q('soiree_activity?select=soiree_id,has_reservations').then(function(a){
+        var m = {}; a.forEach(function(x){ if (x.has_reservations) m[x.soiree_id] = true; });
+        state.activity = m; render();
+      }).catch(function(){});
+    })
     .catch(function(err){ state.error = 'Impossible de charger les soirées. ' + err.message; render(); });
 }
 function openSoiree(s){
@@ -215,6 +255,7 @@ function openSoiree(s){
     .then(function(rows){ state.menus = rows; render(); })
     .catch(function(err){ state.error = 'Impossible de charger les menus. ' + err.message; render(); });
 }
+
 
 function val(id){ var e = document.getElementById(id); return e ? e.value.trim() : ''; }
 function sendLink(){
