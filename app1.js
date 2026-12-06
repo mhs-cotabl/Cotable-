@@ -66,7 +66,8 @@ function viewHome(){
   var h = topBar() + '<div class="pad">';
   h += '<h1 style="font-size:40px;line-height:1.05;letter-spacing:-0.03em;margin-top:12px">Tu cherches de la compagnie ?</h1>';
   h += '<p class="grad" style="margin:4px 0 0;font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:52px;line-height:1.05;letter-spacing:-0.03em">Rejoins une table.</p>';
-  h += '<div style="margin:20px 0;padding:14px 16px;border-left:5px solid #FF2E93;border-radius:0 16px 16px 0;background:rgba(43,19,86,.7)"><p style="margin:0;font-size:20px;font-weight:800;line-height:1.3">Pas besoin de connaître quelqu\'un,<br><span style="color:#FFC83D">juste l\'envie de rencontrer.</span></p></div>';
+  h += '<p style="margin:14px 0 0"><span class="pill" style="font-size:16px;padding:6px 16px">100 % filles</span></p>';
+  h += '<div style="margin:20px 0;padding:14px 16px;border-left:5px solid #FF2E93;border-radius:0 16px 16px 0;background:rgba(43,19,86,.7)"><p style="margin:0;font-size:20px;font-weight:800;line-height:1.3">Pas besoin de connaître quelqu\'un,<br><span style="color:#FFC83D">juste l\'envie de rencontrer.</span><br><span style="font-size:16px;font-weight:700;color:#CBB8F0">Entre filles, en toute sécurité.</span></p></div>';
   if (!state.session) h += authButtons();
   h += '<h2 style="font-size:30px;color:#FFC83D;margin:24px 0 14px">Choisis ton restaurant</h2>';
   if (state.error) h += '<div class="err">Impossible de charger les restaurants. ' + esc(state.error) + '</div>';
