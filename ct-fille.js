@@ -1,0 +1,37 @@
+/* Cotable : case obligatoire "je suis une fille" a l'inscription */
+(function () {
+  var oldView = viewLogin;
+  viewLogin = function () {
+    var h = oldView();
+    if (state.mode === 'signup' && state.msg !== 'sent') {
+      var row = checkRow('g', 'Je confirme que je suis une femme et que Cotable est 100 % réservé aux filles.', '');
+      h = h.replace('<button data-act="send"', row + '<button data-act="send"');
+    }
+    return h;
+  };
+
+  sendLink = function () {
+    var email = val('em'); state.form.em = email;
+    var su = state.mode === 'signup';
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { state.msg = 'Entre un email valide.'; render(); return; }
+    if (su && !(state.ag && state.ag.g)) { state.msg = 'Coche la case pour confirmer que tu es une fille.'; render(); return; }
+    state.busy = true; state.msg = ''; render();
+    var body = { email: email, create_user: su };
+    if (su) body.data = { fille_confirmee: true, fille_confirmee_le: new Date().toISOString() };
+    fetch(SB_URL + '/auth/v1/otp', { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        state.busy = false;
+        var m = x.j && (x.j.msg || x.j.error_description || x.j.message) || '';
+        if (x.ok) state.msg = 'sent';
+        else if (!su && /not allowed|not found/i.test(m)) state.msg = 'Aucun compte avec cet email. Touche « Pas encore de compte ? Je m\'inscris ».';
+        else state.msg = m ? 'Erreur : ' + m : 'Envoi impossible. Réessaie dans un instant.';
+        render();
+      })
+      .catch(function () { state.busy = false; state.msg = 'Envoi impossible. Vérifie ta connexion.'; render(); });
+  };
+
+  document.addEventListener('input', function (e) {
+    if (e.target && e.target.id === 'em') state.form.em = e.target.value;
+  });
+})();
