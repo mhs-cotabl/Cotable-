@@ -76,7 +76,10 @@
   var SLOTS = [
     { k: 'accueil_1', t: 'Photo 1 : ta soirée' },
     { k: 'accueil_2', t: 'Photo 2 : la table' },
-    { k: 'accueil_3', t: 'Photo 3 : les filles' }
+    { k: 'accueil_3', t: 'Photo 3 : les filles' },
+    { k: 'accueil_4', t: 'Photo 4' },
+    { k: 'accueil_5', t: 'Photo 5' },
+    { k: 'accueil_6', t: 'Photo 6' }
   ];
   function publicUrl(name) { return SB_URL + '/storage/v1/object/public/site-photos/' + name; }
   function loadPhotos() {
