@@ -31,6 +31,17 @@
       .catch(function () { state.busy = false; state.msg = 'Envoi impossible. Vérifie ta connexion.'; render(); });
   };
 
+  var RULE = '<div style="margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#2B1356;border:2px solid #FFC83D"><b style="color:#FFC83D">À savoir avant de payer</b><p class="muted" style="margin:6px 0 0">Ta table est confirmée dès que <b>2 personnes</b> ont payé. Si personne ne te rejoint 24h avant la soirée, tu es <b>remboursée</b>.</p></div>';
+
+  var oldLegal = legalChecks;
+  legalChecks = function () { return RULE + oldLegal(); };
+
+  var oldMenu = viewMenu;
+  viewMenu = function () {
+    var h = oldMenu();
+    return h.replace('<div style="position:sticky;bottom:0', RULE + '<div style="position:sticky;bottom:0');
+  };
+
   document.addEventListener('input', function (e) {
     if (e.target && e.target.id === 'em') state.form.em = e.target.value;
   });
