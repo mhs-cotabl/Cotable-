@@ -51,17 +51,43 @@
     h += step(2, 'Réserve ta place', '#FFC83D', '#7A2A66', '#1B0B3A');
     h += step(3, 'Retrouve tes nouvelles copines', '#CBB8F0', '#4A2A8A', '#1B0B3A');
     h += '</div>';
-    h += '<h2 style="font-size:22px;color:#FFC83D;margin:16px 0 8px">Choisis ton restaurant</h2>';
-    if (state.error) h += '<div class="err">Impossible de charger les restaurants. ' + esc(state.error) + '</div>';
-    else if (!state.restaurants) h += '<p class="muted">Chargement…</p>';
-    else if (!state.restaurants.length) h += '<p class="muted">Aucun restaurant pour le moment.</p>';
-    else state.restaurants.forEach(function (r, i) {
-      h += '<button class="card" data-act="rest" data-i="' + i + '" style="padding:12px 16px;margin:0 0 8px"><span style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:20px">' + esc(r.name) + '</span>';
-      if (r.google_note) h += '<br><span style="color:#FFC83D">★ ' + esc(String(r.google_note).replace('.', ',')) + '</span> <span class="muted">sur Google</span>';
-      h += '</button>';
-    });
+    h += '<button data-act="restos" style="display:flex;align-items:center;justify-content:space-between;width:100%;min-height:58px;margin:16px 0 8px;padding:0 18px;border:0;border-radius:16px;background:#FFC83D;color:#1B0B3A;font-family:' + B + ';font-weight:800;font-size:20px"><span>Choisis ta soirée restaurant</span><span aria-hidden="true" style="font-size:26px">›</span></button>';
     if (state.session && state.profile) h += '<button data-act="mine" style="width:100%;min-height:50px;margin-top:4px;border:2px solid #4A2A8A;border-radius:16px;background:transparent;color:#FFC83D;font-weight:800;font-size:16px">Mes soirées et mes avis</button>';
     h += '</div>' + footer(true);
     return h;
   };
+
+  /* Page "liste des restaurants" : s'ouvre quand on touche la ligne de l'accueil */
+  function viewRestos() {
+    var h = topBar() + '<div class="pad"><button class="back" data-act="home">Retour</button>';
+    h += '<h2 style="font-size:28px;color:#FFC83D;margin:8px 0 14px">Choisis ta soirée restaurant</h2>';
+    if (state.error) h += '<div class="err">Impossible de charger les restaurants. ' + esc(state.error) + '</div>';
+    else if (!state.restaurants) h += '<p class="muted">Chargement…</p>';
+    else if (!state.restaurants.length) h += '<p class="muted">Aucun restaurant pour le moment.</p>';
+    else state.restaurants.forEach(function (r, i) {
+      h += '<button class="card" data-act="rest" data-i="' + i + '"><span style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:22px">' + esc(r.name) + '</span>';
+      if (r.google_note) h += '<br><span style="color:#FFC83D">★ ' + esc(String(r.google_note).replace('.', ',')) + '</span> <span class="muted">sur Google</span>';
+      h += '</button>';
+    });
+    return h + '</div>' + footer(false);
+  }
+  var oldProfileView = viewProfile;
+  viewProfile = function () { return state.screen === 'restos' ? viewRestos() : oldProfileView(); };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-act');
+    if (a === 'restos') {
+      e.stopPropagation(); e.preventDefault();
+      state.screen = 'restos'; state.error = ''; state.msg = ''; render();
+    } else if (a === 'rest') {
+      state.fromList = state.screen === 'restos';
+    } else if (a === 'home') {
+      if (state.screen === 'rest' && state.fromList) {
+        e.stopPropagation(); e.preventDefault();
+        state.fromList = false; state.screen = 'restos'; state.error = ''; render();
+      } else { state.fromList = false; }
+    }
+  }, true);
 })();
