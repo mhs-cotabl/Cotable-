@@ -33,7 +33,7 @@
     var h = topBar();
     h += '<div style="padding:16px 22px 0;display:flex;align-items:center;gap:8px">' + LOGO + '<span style="font-family:' + B + ';font-weight:800;font-size:26px;color:#fff">cotable<span style="color:#FF2E93">.</span></span></div>';
     h += '<div style="margin:12px 22px 0;background:#FF2E93;border-radius:28px;padding:24px 22px 26px;color:#fff">';
-    h += '<span style="display:inline-block;background:#FFC83D;color:#1B0B3A;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700">100 % filles · Marrakech</span>';
+    h += '<span style="display:inline-block;background:#FFC83D;color:#1B0B3A;border-radius:999px;padding:7px 16px;font-size:14px;font-weight:700">100 % filles</span>';
     h += '<h1 style="margin:16px 0 0;font-family:' + F + ';font-weight:500;font-size:40px;line-height:1.05;letter-spacing:-.02em">Tu cherches de la compagnie ?</h1>';
     h += '<p style="margin:8px 0 0;font-family:' + F + ';font-style:italic;font-weight:500;font-size:40px;line-height:1.05;color:#FFE08A">Rejoins une table.</p>';
     h += '<p style="margin:16px 0 0;font-size:17px;line-height:1.5">Pas besoin de connaître quelqu\'un, juste l\'envie de rencontrer. Entre filles, en toute sécurité.</p></div>';
