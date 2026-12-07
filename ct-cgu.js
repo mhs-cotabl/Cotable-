@@ -57,7 +57,7 @@
 <p style="margin:12px 0 4px"><b>18. Loi applicable et litiges</b></p>
 <p style="margin:0">Ces conditions sont soumises au droit marocain. En cas de difficulté avec Cotable, écris-nous d'abord : nous cherchons une solution amiable. À défaut, les tribunaux compétents de Marrakech sont compétents, sous réserve des règles qui te permettent de saisir un autre tribunal.</p>
 <p style="margin:12px 0 4px"><b>19. Contact</b></p>
-<p style="margin:0">Cotable, Morocco Hospitality Services, Centre d'affaires Citrine n°2, Guéliz, Marrakech. Email : moroccohospitalityservices@gmail.com</p>
+<p style="margin:0">Cotable, Morocco Hospitality Services, Centre d'affaires Citrine n°2, Guéliz, Marrakech. Email : contact@cotable.club</p>
 </div>`;
 
   var PLACEHOLDER = 'Texte des conditions générales de Cotable : à insérer après relecture par un avocat.';
@@ -67,7 +67,6 @@
     h = h.replace('et je suis responsable de mes actes dans le restaurant.', 'et je suis seule responsable de mes actes, de ma consommation et de mon comportement, dans le restaurant comme à l\'extérieur.');
     return h.replace('<p class="muted" style="margin:6px 0 0">' + PLACEHOLDER + '</p>', CGU);
   };
-
   /* Formulaire de profil (creation) : CGU + case obligatoire en bas */
   var oldProfile = viewProfile;
   viewProfile = function () {
@@ -93,4 +92,9 @@
     var t = e.target && e.target.closest ? e.target.closest('[data-act="agree"]') : null;
     if (t && document.getElementById('pn')) captureForm();
   }, true);
+  /* Pied de page : contact Cotable */
+  var CONTACT = 'Une question, une réclamation ? <a href="mailto:contact@cotable.club">contact@cotable.club</a>';
+  footer = function (home) {
+    return '<div class="foot" style="font-size:12px;padding:12px 24px 24px">' + (home ? 'Cotable, un service de Morocco Hospitality Services, agence de voyage, DMC, événementiel.<br>' : '') + CONTACT + '</div>';
+  };
 })();
