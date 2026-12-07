@@ -42,7 +42,7 @@
     var ph = state.sitePhotos || {}, imgs = ['accueil_1', 'accueil_2', 'accueil_3'].filter(function (k) { return ph[k]; });
     if (imgs.length) {
       h += '<div style="display:flex;gap:6px;margin:0 0 4px">';
-      imgs.forEach(function (k) { h += '<img src="' + esc(ph[k]) + '" alt="" style="flex:1;min-width:0;height:96px;object-fit:cover;border-radius:999px 999px 14px 14px;background:#3A2370">'; });
+      imgs.forEach(function (k) { h += '<button data-act="zoom" data-src="' + esc(ph[k]) + '" aria-label="Agrandir la photo" style="flex:1;min-width:0;height:96px;padding:0;border:0;overflow:hidden;border-radius:999px 999px 14px 14px;background:#3A2370"><img src="' + esc(ph[k]) + '" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></button>'; });
       h += '</div>';
     }
     h += '<h2 style="font-family:' + F + ';font-style:italic;font-weight:500;font-size:20px;line-height:1.1;color:#FFC83D;margin:12px 0 8px">Simple comme 1, 2, 3</h2>';
