@@ -58,10 +58,3 @@
     h += '</div>' + footer(true);
     return h;
   };
-
-  /* Galerie : une photo s'ouvre en grand, on glisse a gauche ou a droite pour voir les autres */
-  var galI = 0;
-  function galShow() {
-    var o = document.getElementById('ctgal');
-    if (!o) { o = document.createElement('div'); o.id = 'ctgal'; document.body.appendChild(o); }
-    o.setAttribute('role', 'dialog');
