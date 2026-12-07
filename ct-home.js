@@ -58,3 +58,80 @@
     h += '</div>' + footer(true);
     return h;
   };
+    /* Galerie : une photo s'ouvre en grand, on glisse a gauche ou a droite pour voir les autres */
+  var galI = 0;
+  function galShow() {
+    var o = document.getElementById('ctgal');
+    if (!o) { o = document.createElement('div'); o.id = 'ctgal'; document.body.appendChild(o); }
+    o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Photos');
+    o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;background:rgba(10,4,24,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;touch-action:pan-y';
+    var n = galList.length, btn = 'width:48px;height:48px;border:0;border-radius:50%;background:#2B1356;color:#FFC83D;font-size:26px;font-weight:800;';
+    o.innerHTML = '<button data-act="galx" aria-label="Fermer" style="position:absolute;top:14px;right:14px;' + btn + '">×</button>' +
+      '<img src="' + esc(galList[galI]) + '" alt="" style="max-width:100%;max-height:72vh;border-radius:20px">' +
+      (n > 1 ? '<div style="display:flex;align-items:center;gap:22px;margin-top:18px"><button data-act="galp" aria-label="Photo précédente" style="' + btn + '">‹</button><span style="color:#CBB8F0;font-size:15px">' + (galI + 1) + ' / ' + n + '</span><button data-act="galn" aria-label="Photo suivante" style="' + btn + '">›</button></div>' : '');
+  }
+  function galMove(d) { var n = galList.length; if (n < 2) return; galI = (galI + d + n) % n; galShow(); }
+  function galClose() { var o = document.getElementById('ctgal'); if (o && o.remove) o.remove(); }
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = document.getElementById('ctgal') && e.touches && e.touches[0] ? e.touches[0].clientX : null; }, true);
+  document.addEventListener('touchend', function (e) {
+    if (tx === null || !e.changedTouches || !e.changedTouches[0]) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (dx > 45) galMove(-1); else if (dx < -45) galMove(1);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var el = t && t.closest ? t.closest('[data-act]') : null;
+    if (el) {
+      var a = el.getAttribute('data-act');
+      if (a === 'gal') { e.stopPropagation(); e.preventDefault(); galI = +el.getAttribute('data-gi') || 0; galShow(); return; }
+      if (a === 'galx') { e.stopPropagation(); e.preventDefault(); galClose(); return; }
+      if (a === 'galp') { e.stopPropagation(); e.preventDefault(); galMove(-1); return; }
+      if (a === 'galn') { e.stopPropagation(); e.preventDefault(); galMove(1); return; }
+    }
+    if (t && t.id === 'ctgal') { e.stopPropagation(); galClose(); }
+  }, true);
+
+  /* Page "liste des restaurants" : s'ouvre quand on touche la ligne de l'accueil */
+  function viewRestos() {
+    var h = topBar() + '<div class="pad"><button class="back" data-act="home">Retour</button>';
+    h += '<h2 style="font-size:28px;color:#FFC83D;margin:8px 0 14px">Choisis ta soirée restaurant</h2>';
+    if (state.error) h += '<div class="err">Impossible de charger les restaurants. ' + esc(state.error) + '</div>';
+    else if (!state.restaurants) h += '<p class="muted">Chargement…</p>';
+    else if (!state.restaurants.length) h += '<p class="muted">Aucun restaurant pour le moment.</p>';
+    else state.restaurants.forEach(function (r, i) {
+      h += '<button class="card" data-act="rest" data-i="' + i + '"><span style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:22px">' + esc(r.name) + '</span>';
+      if (r.google_note) h += '<br><span style="color:#FFC83D">★ ' + esc(String(r.google_note).replace('.', ',')) + '</span> <span class="muted">sur Google</span>';
+      h += '</button>';
+    });
+    return h + '</div>' + footer(false);
+  }
+  var oldProfileView = viewProfile;
+  viewProfile = function () { return state.screen === 'restos' ? viewRestos() : oldProfileView(); };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var a = el.getAttribute('data-act');
+    if (a === 'restos') {
+      e.stopPropagation(); e.preventDefault();
+      state.screen = 'restos'; state.error = ''; state.msg = ''; render();
+    } else if (a === 'rest') {
+      state.fromList = state.screen === 'restos';
+    } else if (a === 'home') {
+      if (state.screen === 'rest' && state.fromList) {
+        e.stopPropagation(); e.preventDefault();
+        state.fromList = false; state.screen = 'restos'; state.error = ''; render();
+      } else { state.fromList = false; }
+    }
+  }, true);
+  /* Restaurant sans journee ouverte : on montre quand meme le calendrier, tout grise */
+  var oldRest = viewRest;
+  viewRest = function () {
+    if (state.soirees && !state.soirees.length) {
+      state.soirees = [{ id: 'none', date: '1970-01-01', status: 'closed' }];
+      try { return oldRest(); } finally { state.soirees = []; }
+    }
+    return oldRest();
+  };
+})();
