@@ -68,37 +68,29 @@
     return h.replace('<p class="muted" style="margin:6px 0 0">' + PLACEHOLDER + '</p>', CGU);
   };
 
-  /* Inscription : CGU affichees une 1ere fois + case obligatoire + date enregistree */
-  var oldView = viewLogin;
-  viewLogin = function () {
-    var h = oldView();
-    if (state.mode === 'signup' && state.msg !== 'sent') {
+  /* Formulaire de profil (creation) : CGU + case obligatoire en bas */
+  var oldProfile = viewProfile;
+  viewProfile = function () {
+    var h = oldProfile();
+    if (!state.profile) {
       var row = '<details style="margin:0 0 8px"><summary class="muted" style="cursor:pointer;padding:6px 4px">Lire les conditions générales</summary>' + CGU + '</details>' +
-        checkRow('cg', 'J\'ai lu et j\'accepte les conditions générales de Cotable.', '');
-      h = h.replace('<button data-act="send"', row + '<button data-act="send"');
+        checkRow('cgp', 'J\'ai lu et j\'accepte les conditions générales de Cotable.', '');
+      h = h.replace('<button data-act="saveprofile"', row + '<button data-act="saveprofile"');
     }
     return h;
   };
 
-  var oldSend = sendLink;
-  sendLink = function () {
-    if (state.mode === 'signup' && !(state.ag && state.ag.cg)) {
-      var em = val('em'); state.form.em = em;
-      if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em) && state.ag && state.ag.g) {
-        state.msg = 'Coche la case pour accepter les conditions générales.'; render(); return;
-      }
+  var oldSave = saveProfile;
+  saveProfile = function () {
+    if (!state.profile && !(state.ag && state.ag.cgp)) {
+      captureForm();
+      state.msg = 'Coche la case pour accepter les conditions générales.'; render(); return;
     }
-    var realFetch = window.fetch;
-    window.fetch = function (u, o) {
-      try {
-        if (String(u).indexOf('/auth/v1/otp') > -1 && o && o.body) {
-          var b = JSON.parse(o.body);
-          if (b.data) { b.data.cgu_accepte_le = new Date().toISOString(); b.data.cgu_version = '2026-12'; o = Object.assign({}, o, { body: JSON.stringify(b) }); }
-        }
-      } catch (e) {}
-      window.fetch = realFetch;
-      return realFetch.call(this, u, o);
-    };
-    try { return oldSend(); } finally { setTimeout(function () { window.fetch = realFetch; }, 0); }
+    return oldSave();
   };
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-act="agree"]') : null;
+    if (t && document.getElementById('pn')) captureForm();
+  }, true);
 })();
