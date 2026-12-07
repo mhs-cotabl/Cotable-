@@ -21,6 +21,7 @@
       .catch(function () { state.sitePhotos = {}; });
   }
 
+  var galList = [];
   var LOGO = '<svg width="36" height="36" viewBox="0 0 26 26" role="img" aria-label="Logo Cotable"><circle cx="13" cy="13" r="6" fill="#FF2E93"/><circle cx="13" cy="3.5" r="2.6" fill="#FFC83D"/><circle cx="22" cy="17" r="2.6" fill="#FFC83D"/><circle cx="4" cy="17" r="2.6" fill="#FFC83D"/></svg>';
   var F = "'Fraunces',Georgia,serif", B = "'Bricolage Grotesque',sans-serif";
 
@@ -39,10 +40,11 @@
     h += '<p style="margin:10px 0 0;font-size:15px;line-height:1.4">Pas besoin de connaître quelqu\'un, juste l\'envie de rencontrer. Entre filles, en toute sécurité.</p></div>';
     h += '<div style="padding:12px 18px 0">';
     if (!state.session) h += authButtons();
-    var ph = state.sitePhotos || {}, imgs = ['accueil_1', 'accueil_2', 'accueil_3'].filter(function (k) { return ph[k]; });
+    var ph = state.sitePhotos || {}, all = ['accueil_1', 'accueil_2', 'accueil_3', 'accueil_4', 'accueil_5', 'accueil_6'].filter(function (k) { return ph[k]; }), imgs = all.slice(0, 3);
     if (imgs.length) {
       h += '<div style="display:flex;gap:6px;margin:0 0 4px">';
-      imgs.forEach(function (k) { h += '<button data-act="zoom" data-src="' + esc(ph[k]) + '" aria-label="Agrandir la photo" style="flex:1;min-width:0;height:96px;padding:0;border:0;overflow:hidden;border-radius:999px 999px 14px 14px;background:#3A2370"><img src="' + esc(ph[k]) + '" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></button>'; });
+      galList = all.map(function (k) { return ph[k]; });
+      imgs.forEach(function (k, gi) { h += '<button data-act="gal" data-gi="' + gi + '" aria-label="Agrandir la photo" style="flex:1;min-width:0;height:96px;padding:0;border:0;overflow:hidden;border-radius:999px 999px 14px 14px;background:#3A2370"><img src="' + esc(ph[k]) + '" alt="" style="display:block;width:100%;height:100%;object-fit:cover"></button>'; });
       h += '</div>';
     }
     h += '<h2 style="font-family:' + F + ';font-style:italic;font-weight:500;font-size:20px;line-height:1.1;color:#FFC83D;margin:12px 0 8px">Simple comme 1, 2, 3</h2>';
@@ -56,6 +58,40 @@
     h += '</div>' + footer(true);
     return h;
   };
+
+  /* Galerie : une photo s'ouvre en grand, on glisse a gauche ou a droite pour voir les autres */
+  var galI = 0;
+  function galShow() {
+    var o = document.getElementById('ctgal');
+    if (!o) { o = document.createElement('div'); o.id = 'ctgal'; document.body.appendChild(o); }
+    o.setAttribute('role', 'dialog'); o.setAttribute('aria-label', 'Photos');
+    o.style.cssText = 'position:fixed;top:0;left:0;right:0;bottom:0;z-index:30;background:rgba(10,4,24,.95);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;touch-action:pan-y';
+    var n = galList.length, btn = 'width:48px;height:48px;border:0;border-radius:50%;background:#2B1356;color:#FFC83D;font-size:26px;font-weight:800;';
+    o.innerHTML = '<button data-act="galx" aria-label="Fermer" style="position:absolute;top:14px;right:14px;' + btn + '">×</button>' +
+      '<img src="' + esc(galList[galI]) + '" alt="" style="max-width:100%;max-height:72vh;border-radius:20px">' +
+      (n > 1 ? '<div style="display:flex;align-items:center;gap:22px;margin-top:18px"><button data-act="galp" aria-label="Photo précédente" style="' + btn + '">‹</button><span style="color:#CBB8F0;font-size:15px">' + (galI + 1) + ' / ' + n + '</span><button data-act="galn" aria-label="Photo suivante" style="' + btn + '">›</button></div>' : '');
+  }
+  function galMove(d) { var n = galList.length; if (n < 2) return; galI = (galI + d + n) % n; galShow(); }
+  function galClose() { var o = document.getElementById('ctgal'); if (o && o.remove) o.remove(); }
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = document.getElementById('ctgal') && e.touches && e.touches[0] ? e.touches[0].clientX : null; }, true);
+  document.addEventListener('touchend', function (e) {
+    if (tx === null || !e.changedTouches || !e.changedTouches[0]) return;
+    var dx = e.changedTouches[0].clientX - tx; tx = null;
+    if (dx > 45) galMove(-1); else if (dx < -45) galMove(1);
+  }, true);
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var el = t && t.closest ? t.closest('[data-act]') : null;
+    if (el) {
+      var a = el.getAttribute('data-act');
+      if (a === 'gal') { e.stopPropagation(); e.preventDefault(); galI = +el.getAttribute('data-gi') || 0; galShow(); return; }
+      if (a === 'galx') { e.stopPropagation(); e.preventDefault(); galClose(); return; }
+      if (a === 'galp') { e.stopPropagation(); e.preventDefault(); galMove(-1); return; }
+      if (a === 'galn') { e.stopPropagation(); e.preventDefault(); galMove(1); return; }
+    }
+    if (t && t.id === 'ctgal') { e.stopPropagation(); galClose(); }
+  }, true);
 
   /* Page "liste des restaurants" : s'ouvre quand on touche la ligne de l'accueil */
   function viewRestos() {
