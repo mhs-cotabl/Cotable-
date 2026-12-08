@@ -157,3 +157,33 @@
     }).catch(function (x) { st.toast = 'Impossible : ' + x.message; keep(); });
   }, true);
 })();
+/* Ville de chaque restaurant : une case "Ville" dans la fiche */
+(function () {
+  var oldView = viewResto;
+  viewResto = function () {
+    var h = oldView();
+    if (!st.fm) return h;
+    var i = h.indexOf('id="f_address"');
+    if (i < 0) return h;
+    var j = h.indexOf('<label', i);
+    if (j < 0) return h;
+    return h.slice(0, j) + fld('f_city', 'Ville (ex. Marrakech)', st.fm.city, 'Marrakech') + h.slice(j);
+  };
+  var oldRpc = rpc;
+  rpc = function (name, body) {
+    if (name === 'admin_save_restaurant' && body && body.p) body.p.city = val('f_city');
+    return oldRpc.apply(this, arguments);
+  };
+  var oldSave = saveResto;
+  saveResto = function () {
+    var c = val('f_city');
+    oldSave();
+    if (st.fm) st.fm.city = c;
+  };
+  var oldEdit = editResto;
+  editResto = function (id) {
+    oldEdit(id);
+    var r = st.allRests.filter(function (x) { return String(x.id) === id; })[0] || {};
+    if (st.fm) st.fm.city = r.city || 'Marrakech';
+  };
+})();
