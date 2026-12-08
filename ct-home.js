@@ -92,18 +92,52 @@
     if (t && t.id === 'ctgal') { e.stopPropagation(); galClose(); }
   }, true);
 
-  /* Page "liste des restaurants" : s'ouvre quand on touche la ligne de l'accueil */
-  function viewRestos() {
-    var h = topBar() + '<div class="pad"><button class="back" data-act="home">Retour</button>';
-    h += '<h2 style="font-size:28px;color:#FFC83D;margin:8px 0 14px">Choisis ta soirée restaurant</h2>';
-    if (state.error) h += '<div class="err">Impossible de charger les restaurants. ' + esc(state.error) + '</div>';
-    else if (!state.restaurants) h += '<p class="muted">Chargement…</p>';
-    else if (!state.restaurants.length) h += '<p class="muted">Aucun restaurant pour le moment.</p>';
-    else state.restaurants.forEach(function (r, i) {
-      h += '<button class="card" data-act="rest" data-i="' + i + '"><span style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:22px">' + esc(r.name) + '</span>';
-      if (r.google_note) h += '<br><span style="color:#FFC83D">★ ' + esc(String(r.google_note).replace('.', ',')) + '</span> <span class="muted">sur Google</span>';
-      h += '</button>';
+  /* Villes : on choisit d'abord la ville, puis on voit les restaurants de cette ville */
+  var cityOf = null, citiesLoaded = false, cityFail = false;
+  function loadCities() {
+    if (citiesLoaded) return;
+    citiesLoaded = true;
+    fetch(SB_URL + '/rest/v1/restaurants?select=id,city', { headers: { apikey: SB_KEY } })
+      .then(function (r) { if (!r.ok) throw new Error('x'); return r.json(); })
+      .then(function (rows) {
+        var o = {}; rows.forEach(function (r) { o[String(r.id)] = (r.city && String(r.city).trim()) || 'Marrakech'; });
+        cityOf = o;
+        if (state.screen === 'restos') render();
+      })
+      .catch(function () { cityFail = true; if (state.screen === 'restos') render(); });
+  }
+  function cityList() {
+    var seen = {}, out = [];
+    (state.restaurants || []).forEach(function (r) {
+      var c = cityOf[String(r.id)] || 'Marrakech';
+      if (!seen[c]) { seen[c] = 1; out.push(c); }
     });
+    return out.sort();
+  }
+  function restoCard(r, i) {
+    var h = '<button class="card" data-act="rest" data-i="' + i + '"><span style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:22px">' + esc(r.name) + '</span>';
+    if (r.google_note) h += '<br><span style="color:#FFC83D">★ ' + esc(String(r.google_note).replace('.', ',')) + '</span> <span class="muted">sur Google</span>';
+    return h + '</button>';
+  }
+  function viewRestos() {
+    loadCities();
+    var h = topBar() + '<div class="pad">';
+    var showCities = !!cityOf && !state.city;
+    h += '<button class="back" data-act="' + (cityOf && state.city ? 'cities' : 'home') + '">Retour</button>';
+    h += '<h2 style="font-size:28px;color:#FFC83D;margin:8px 0 14px">' + (showCities ? 'Choisis ta ville' : (cityOf && state.city ? esc(state.city) : 'Choisis ta soirée restaurant')) + '</h2>';
+    if (state.error) h += '<div class="err">Impossible de charger les restaurants. ' + esc(state.error) + '</div>';
+    else if (!state.restaurants || (!cityOf && !cityFail)) h += '<p class="muted">Chargement…</p>';
+    else if (!state.restaurants.length) h += '<p class="muted">Aucun restaurant pour le moment.</p>';
+    else if (showCities) {
+      cityList().forEach(function (c) {
+        h += '<button class="card" data-act="city" data-c="' + esc(c) + '"><span style="font-family:\'Bricolage Grotesque\',sans-serif;font-weight:800;font-size:22px">' + esc(c) + '</span><span style="float:right;color:#FFC83D;font-size:24px" aria-hidden="true">›</span></button>';
+      });
+    } else {
+      state.restaurants.forEach(function (r, i) {
+        if (cityOf && state.city && (cityOf[String(r.id)] || 'Marrakech') !== state.city) return;
+        h += restoCard(r, i);
+      });
+    }
     return h + '</div>' + footer(false);
   }
   var oldProfileView = viewProfile;
@@ -115,7 +149,13 @@
     var a = el.getAttribute('data-act');
     if (a === 'restos') {
       e.stopPropagation(); e.preventDefault();
-      state.screen = 'restos'; state.error = ''; state.msg = ''; render();
+      state.screen = 'restos'; state.city = null; state.error = ''; state.msg = ''; render();
+    } else if (a === 'city') {
+      e.stopPropagation(); e.preventDefault();
+      state.city = el.getAttribute('data-c'); render();
+    } else if (a === 'cities') {
+      e.stopPropagation(); e.preventDefault();
+      state.city = null; render();
     } else if (a === 'rest') {
       state.fromList = state.screen === 'restos';
     } else if (a === 'home') {
