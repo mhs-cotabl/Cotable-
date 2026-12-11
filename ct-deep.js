@@ -12,6 +12,21 @@
     }
   } catch (e) {}
 
+  /* le lien de connexion garde l'invitation (même si le lien s'ouvre dans un autre navigateur) */
+  try {
+    var of = window.fetch;
+    window.fetch = function (u, o) {
+      try {
+        var d = load();
+        if (d && typeof u === 'string' && u.indexOf('/auth/v1/otp') > -1 && u.indexOf('redirect_to') < 0) {
+          var back = location.origin + '/?inv=' + d.inv + '&do=' + d.act;
+          u = u + (u.indexOf('?') > -1 ? '&' : '?') + 'redirect_to=' + encodeURIComponent(back);
+        }
+      } catch (e) {}
+      return of.call(this, u, o);
+    };
+  } catch (e) {}
+
   function press(act, i) {
     var b = document.createElement('button');
     b.setAttribute('data-act', act);
