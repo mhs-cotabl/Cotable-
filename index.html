@@ -45,24 +45,37 @@ footer = function (home) {
   return '<div class="foot" style="font-size:12px;padding:12px 24px 24px">' + (home ? 'Cotable, un service de MHS, agence, DMC, événementiel · ' : '') + '<a href="mailto:contact@cotable.club">contact@cotable.club</a></div>';
 };
 
-/* Regles d'annulation : 100 % jusqu'a 48 h, 50 % entre 48 h et 24 h, rien apres */
+/* Regle : non remboursable une fois la table confirmee (les deux ont paye) ; remboursee a 100 % si non confirmee 24 h avant */
 (function () {
-  var PAL = "Si tu annules toi-même : <b>100 %</b> remboursée jusqu'à 48 h avant la soirée, <b>50 %</b> entre 48 h et 24 h avant, <b>aucun remboursement</b> à moins de 24 h.";
-  function fix(h) {
-    if (typeof h !== 'string') return h;
-    return h
-      .replace("Si personne ne te rejoint 24h avant la soirée, tu es <b>remboursée</b>.", "Si ta table n'est pas confirmée 24 h avant la soirée, tu es <b>remboursée à 100 %</b>. " + PAL)
-      .replace("Si tu souhaites annuler toi-même, écris-nous : le remboursement dépend du délai restant avant la soirée et de la possibilité de te remplacer. Une absence sans prévenir ne donne pas lieu à remboursement.", "Si tu souhaites annuler toi-même, écris-nous à contact@cotable.club : tu es remboursée à 100 % si tu annules 48 heures ou plus avant la soirée, à 50 % entre 48 heures et 24 heures avant la soirée, et tu n'es pas remboursée à moins de 24 heures avant la soirée. Une absence sans prévenir ne donne pas lieu à remboursement.");
-  }
-  ['legalChecks', 'viewProfile', 'viewMenu'].forEach(function (n) {
-    var old = window[n];
-    if (typeof old !== 'function') return;
-    window[n] = function () { return fix(old.apply(this, arguments)); };
-  });
   conditionsRed = function () {
-    return '<div style="margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C"><b style="color:#FF8A8A">Conditions d\'annulation et de paiement</b><ul style="margin:8px 0 0;padding-left:20px;color:#FFFFFF;font-size:15px"><li>Annulation : remboursée à 100 % jusqu\'à 48 heures avant la soirée, à 50 % entre 48 heures et 24 heures avant, non remboursée à moins de 24 heures.</li><li>Tolérance de retard : 30 minutes.</li><li>Tu as 2 heures après ta réservation pour envoyer ton reçu de virement.</li></ul></div>';
+    return '<div style="margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C"><b style="color:#FF8A8A">Conditions d\'annulation et de paiement</b><ul style="margin:8px 0 0;padding-left:20px;color:#FFFFFF;font-size:15px"><li><b>Non remboursable une fois la table confirmée</b> (quand vous avez toutes les deux payé).</li><li>Si l\'autre fille n\'a pas payé 24 heures avant la soirée, la table n\'est pas confirmée et tu es remboursée à 100 %.</li><li>Tolérance de retard : 30 minutes.</li><li>Tu as 2 heures après ta réservation pour envoyer ton reçu de virement.</li></ul></div>';
   };
 })();
+
+function ctRule(h) {
+  if (typeof h !== 'string') return h;
+  var p6 = "Une table est confirmée seulement lorsque toutes les participantes de cette table ont payé leur part. Tant que ce n'est pas le cas, ta place est réservée mais la table n'est pas confirmée. Si la table n'est pas confirmée 24 heures avant la soirée, elle est annulée et tu es remboursée de la totalité des sommes versées.";
+  var p7 = "Une fois la table confirmée, c'est-à-dire lorsque toutes les participantes ont payé, ta réservation n'est plus remboursable, y compris en cas d'annulation de ta part ou d'absence. Cette règle t'est rappelée avant le paiement. Si la soirée est annulée par Cotable, ou si la table n'est pas confirmée 24 heures avant la soirée, tu es remboursée de la totalité des sommes versées, au plus tard dans les 15 jours, par le moyen que tu auras indiqué. Les droits que la loi marocaine te garantit comme consommatrice (loi n° 31-08) restent applicables.";
+  h = h.replace(/(<b>6\. )[^<]*(<\/b><\/p>\s*<p style="margin:0">)[\s\S]*?(<\/p>)/, function (m, a, b, c) { return a + 'Confirmation de la table' + b + p6 + c; });
+  h = h.replace(/(<b>7\. [^<]*<\/b><\/p>\s*<p style="margin:0">)[\s\S]*?(<\/p>)/, function (m, a, c) { return a + p7 + c; });
+  return h;
+}
+['legalChecks', 'viewProfile'].forEach(function (n) {
+  var old = window[n];
+  if (typeof old !== 'function') return;
+  window[n] = function () { return ctRule(old.apply(this, arguments)); };
+});
+
+var NR = '<div style="margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C"><b style="color:#FF8A8A">À savoir avant de payer : non remboursable</b><p class="muted" style="margin:6px 0 0;color:#FFFFFF">Ta table est confirmée quand vous avez <b>toutes les deux payé</b>. <b>Une fois la table confirmée, ta part n\'est plus remboursable.</b> Si l\'autre fille n\'a pas payé 24 h avant la soirée, la table n\'est pas confirmée et tu es <b>remboursée à 100 %</b>.</p></div>';
+function ctNR(h) {
+  if (typeof h !== 'string') return h;
+  return h.replace(/<div style="margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#2B1356;border:2px solid #FFC83D"><b style="color:#FFC83D">À savoir avant de payer<\/b>[\s\S]*?<\/p><\/div>/g, NR);
+}
+['legalChecks', 'viewMenu'].forEach(function (n) {
+  var old = window[n];
+  if (typeof old !== 'function') return;
+  window[n] = function () { return ctNR(old.apply(this, arguments)); };
+});
 </script>
 </body>
 </html>
