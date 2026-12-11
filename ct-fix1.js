@@ -45,7 +45,7 @@
     for (var j = 0; j < ds.length; j++) {
       var d = ds[j];
       if (d.children.length === 0 && /^Invitation envoyée à /.test(d.textContent || '')) {
-        d.textContent = 'Invitation envoyée. Tu seras prévue par email si elle accepte.';
+        d.textContent = 'Invitation envoyée. Tu seras prévenue par email si elle accepte.';
       }
     }
 
