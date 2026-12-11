@@ -1,4 +1,4 @@
-/* Cotable : liens de l'email d'invitation (voir le profil / accepter directement) */
+/* Cotable : liens des emails (voir le profil / accepter / payer directement) */
 (function () {
   var KEY = 'ct_deep';
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
@@ -6,20 +6,24 @@
 
   try {
     var m = /[?&]inv=([0-9a-fA-F-]{36})(?:&do=(view|yes))?/.exec(location.search);
+    var g = /[?&]go=([0-9a-fA-F-]{36})/.exec(location.search);
     if (m) {
       save({ inv: m[1], act: m[2] || 'view', t: Date.now(), step: 0 });
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    } else if (g) {
+      save({ act: 'go', sid: g[1], t: Date.now(), step: 0 });
       try { history.replaceState(null, '', location.pathname); } catch (e) {}
     }
   } catch (e) {}
 
-  /* le lien de connexion garde l'invitation (même si le lien s'ouvre dans un autre navigateur) */
+  /* le lien de connexion garde la destination (même si le lien s'ouvre dans un autre navigateur) */
   try {
     var of = window.fetch;
     window.fetch = function (u, o) {
       try {
         var d = load();
         if (d && typeof u === 'string' && u.indexOf('/auth/v1/otp') > -1 && u.indexOf('redirect_to') < 0) {
-          var back = location.origin + '/?inv=' + d.inv + '&do=' + d.act;
+          var back = location.origin + (d.act === 'go' ? '/?go=' + d.sid : '/?inv=' + d.inv + '&do=' + d.act);
           u = u + (u.indexOf('?') > -1 ? '&' : '?') + 'redirect_to=' + encodeURIComponent(back);
         }
       } catch (e) {}
@@ -55,6 +59,14 @@
       mt.ready = false;
       press('mt-inbox');
       wait = 0;
+      return;
+    }
+    if (d.step === 1 && d.act === 'go') {
+      if (!mt.ready || state.screen !== 'inbox') { if (++wait > 40) { save(null); clearInterval(timer); } return; }
+      var g = -1;
+      (mt.matches || []).forEach(function (x, n) { if (String(x.soiree_id) === String(d.sid)) g = n; });
+      save(null); clearInterval(timer);
+      if (g >= 0) press('mt-go', g);
       return;
     }
     if (d.step === 1) {
