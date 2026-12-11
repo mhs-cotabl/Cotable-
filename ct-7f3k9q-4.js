@@ -54,6 +54,15 @@
     n++;
     if (n > 1000) { clearInterval(t); return; }
     if (st.ok === false) { clearInterval(t); return; }
-    if (st.ok && st.loaded) { clearInterval(t); st.tab = want; st.toast = ''; st.ask = ''; render(); }
+    if (st.ok && st.loaded) {
+      clearInterval(t);
+      if (!st.city) {
+        /* l'ecran « Choisis la ville » s'affiche : on prend Marrakech automatiquement */
+        render();
+        var b = document.querySelector('[data-act="admcity"][data-c="Marrakech"]') || document.querySelector('[data-act="admcity"]');
+        if (b) b.click();
+      }
+      st.tab = want; st.toast = ''; st.ask = ''; render();
+    }
   }, 300);
 })();
