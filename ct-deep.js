@@ -1,0 +1,62 @@
+/* Cotable : liens de l'email d'invitation (voir le profil / accepter directement) */
+(function () {
+  var KEY = 'ct_deep';
+  function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
+  function save(d) { try { if (d) localStorage.setItem(KEY, JSON.stringify(d)); else localStorage.removeItem(KEY); } catch (e) {} }
+
+  try {
+    var m = /[?&]inv=([0-9a-fA-F-]{36})(?:&do=(view|yes))?/.exec(location.search);
+    if (m) {
+      save({ inv: m[1], act: m[2] || 'view', t: Date.now(), step: 0 });
+      try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    }
+  } catch (e) {}
+
+  function press(act, i) {
+    var b = document.createElement('button');
+    b.setAttribute('data-act', act);
+    if (i !== undefined) b.setAttribute('data-i', String(i));
+    b.style.display = 'none';
+    document.body.appendChild(b);
+    try { b.click(); } finally { if (b.parentNode) b.parentNode.removeChild(b); }
+  }
+  function indexOfInv(list, id) {
+    for (var i = 0; i < (list || []).length; i++) if (String(list[i].id) === String(id)) return i;
+    return -1;
+  }
+
+  var tries = 0, wait = 0;
+  var timer = setInterval(function () {
+    var d = load();
+    if (!d) { clearInterval(timer); return; }
+    tries++;
+    if (Date.now() - d.t > 15 * 60 * 1000 || tries > 1800) { save(null); clearInterval(timer); return; }
+    if (!state.session || !state.profile) return;
+    var mt = state.mt;
+    if (!mt) return;
+
+    if (d.step === 0) {
+      d.step = 1; save(d);
+      mt.ready = false;
+      press('mt-inbox');
+      wait = 0;
+      return;
+    }
+    if (d.step === 1) {
+      if (!mt.ready || state.screen !== 'inbox') { if (++wait > 40) { save(null); clearInterval(timer); } return; }
+      var i = indexOfInv(mt.inbox, d.inv);
+      if (i < 0) { save(null); clearInterval(timer); return; }
+      if (d.act === 'view') { save(null); clearInterval(timer); press('mt-view', i); return; }
+      d.step = 2; d.sid = String(mt.inbox[i].soiree_id); save(d);
+      press('mt-yes', i);
+      wait = 0;
+      return;
+    }
+    if (d.step === 2) {
+      var k = -1;
+      (mt.matches || []).forEach(function (x, n) { if (String(x.soiree_id) === d.sid) k = n; });
+      if (k >= 0 && state.screen === 'inbox') { save(null); clearInterval(timer); press('mt-go', k); return; }
+      if (++wait > 40) { save(null); clearInterval(timer); }
+    }
+  }, 500);
+})();
