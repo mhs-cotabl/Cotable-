@@ -1,6 +1,6 @@
 /* Cotable : 3 photos de profil (photo 1 = photo principale existante, photos 2 et 3 ajoutees ici) */
 (function () {
-  var ready3 = false;
+  var ready3 = true;
   var oldFetch = authFetch;
 
   function mine() { return state.session && jwtUser(state.session.access_token); }
@@ -9,10 +9,6 @@
     return oldFetch('/storage/v1/object/photos/' + path, { method: 'POST', headers: { 'Content-Type': 'image/jpeg' }, body: blob })
       .then(function (r) { if (!r.ok) throw new Error('photo'); return SB_URL + '/storage/v1/object/public/photos/' + path; });
   }
-
-  oldFetch('/rest/v1/profiles?select=photo2_url,photo3_url&limit=1').then(function (r) {
-    if (r.ok) { ready3 = true; render(); }
-  }).catch(function () {});
 
   authFetch = function (path, opts) {
     opts = opts || {};
@@ -43,8 +39,8 @@
     var f = state.form || {}, p = state.profile || {};
     return '<div style="margin:6px 0 16px;padding:16px;border-radius:18px;background:#2B1356;border:2px solid #FF2E93">' +
       '<b style="color:#FF2E93;font-size:18px">Tes 3 photos de profil</b>' +
-      '<p class="muted" style="margin:6px 0 12px">Les autres filles verront ces photos quand elles choisiront avec qui partager une table. Ta photo principale est celle du haut (photo 1). Ajoute ici les photos 2 et 3 : visage visible, pas de photo de groupe.</p>' +
-      pslot('p2', 2, f.p2Data, p.photo2_url) + pslot('p3', 3, f.p3Data, p.photo3_url) + '</div>';
+      '<p class="muted" style="margin:6px 0 12px">Les autres filles verront ces photos quand elles choisiront avec qui partager une table. La photo 1 est ta photo principale. Les 3 photos sont obligatoires : visage visible, pas de photo de groupe.</p>' +
+      pslot('pf', 1, f.photoData, f.photo_url) + pslot('p2', 2, f.p2Data, p.photo2_url) + pslot('p3', 3, f.p3Data, p.photo3_url) + '</div>';
   }
 
   document.addEventListener('change', function (e) {
@@ -62,6 +58,10 @@
   viewProfile = function () {
     var h = oldProfile();
     if (!ready3) return h;
+    var a0 = h.indexOf('<div style="display:flex;align-items:center;gap:14px;margin:0 0 16px">');
+    var endM = 'Les filles de ta table pourront voir ta photo, comme toi la leur.</p>';
+    var a1 = h.indexOf(endM);
+    if (a0 >= 0 && a1 > a0) h = h.slice(0, a0) + h.slice(a1 + endM.length);
     var k = h.indexOf('<button data-act="saveprofile"');
     return k < 0 ? h : h.slice(0, k) + photosBlock() + h.slice(k);
   };
@@ -72,7 +72,7 @@
       try { captureForm(); } catch (x) {}
       var g = state.form;
       if ((!g.photoBlob && !g.photo_url) || !g.p2Blob || !g.p3Blob) {
-        state.msg = 'Ajoute tes 3 photos de profil (la photo du haut, puis les photos 2 et 3) pour continuer.'; render(); return;
+        state.msg = 'Ajoute tes 3 photos de profil pour continuer.'; render(); return;
       }
     }
     return oldSave();
