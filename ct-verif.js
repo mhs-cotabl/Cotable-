@@ -115,7 +115,7 @@
       h += '<p style="margin:0 0 10px">Cotable est un club privé de femmes qui se retrouvent pour partager une table autour d\'un dîner, dans un cadre convivial et respectueux.</p>';
       h += '<p style="margin:0 0 10px">Pour garantir la sécurité et l\'intimité de nos groupes, notre équipe vérifie chaque dossier avant de l\'activer.</p>';
       h += '<p style="margin:0 0 10px">Notre équipe Cotable vérifie ton identité et ton profil.</p>';
-      h += '<p style="margin:0"><b>Tu recevras un email de confirmation dès que c\'est validé. Pense à regarder tes emails, et aussi tes spams.</b></p></div>';
+      h += '<p style="margin:0"><b style="color:#FFC83D">Tu recevras un email de confirmation dès que c\'est validé. Pense à regarder tes emails, et aussi tes spams.</b></p></div>';
       h += '<p class="muted" style="margin:14px 0">' + PROTECT + '</p>';
       h += '<button data-act="verifrefresh" style="width:100%;min-height:54px;border:0;border-radius:16px;background:#FF2E93;color:#FFFFFF;font-weight:800;font-size:17px">' + (state.busy ? 'Vérification…' : 'Actualiser') + '</button>';
     }
