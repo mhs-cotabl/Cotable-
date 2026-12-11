@@ -43,3 +43,17 @@
     if (el.getAttribute('data-act') === 'matchsrefresh') { e.stopImmediatePropagation(); loadMatches(true); }
   }, true);
 })();
+
+/* Lien de l'email « Nouvelle inscription » : ouvre directement la rubrique Inscriptions */
+(function () {
+  var m = /[?&]tab=([a-z]+)/.exec(location.search);
+  if (!m) return;
+  var want = m[1], n = 0;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  var t = setInterval(function () {
+    n++;
+    if (n > 1000) { clearInterval(t); return; }
+    if (st.ok === false) { clearInterval(t); return; }
+    if (st.ok && st.loaded) { clearInterval(t); st.tab = want; st.toast = ''; st.ask = ''; render(); }
+  }, 300);
+})();
