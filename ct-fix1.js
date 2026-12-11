@@ -45,8 +45,23 @@
     for (var j = 0; j < ds.length; j++) {
       var d = ds[j];
       if (d.children.length === 0 && /^Invitation envoyée à /.test(d.textContent || '')) {
-        d.textContent = 'Invitation envoyée. Tu seras prévenue par email si elle accepte.';
+        d.textContent = 'Invitation envoyée. Tu seras prévue par email si elle accepte.';
       }
+    }
+
+
+    /* 7) Accueil : le contenu remplit tout l'ecran (pied de page tout en bas, photos plus hautes) */
+    if (state.screen === 'home') {
+      app.style.display = 'flex'; app.style.flexDirection = 'column';
+      var gs = app.querySelectorAll('[data-act="gal"]');
+      for (var g = 0; g < gs.length; g++) gs[g].style.height = '24vh';
+      var ft = app.querySelector('.foot');
+      if (ft) ft.style.marginTop = 'auto';
+    } else {
+      app.style.display = ''; app.style.flexDirection = '';
+      /* 8) Adresse email du pied de page : seulement sur l'accueil */
+      var fs = app.querySelectorAll('.foot');
+      for (var f = 0; f < fs.length; f++) if (fs[f].parentNode) fs[f].parentNode.removeChild(fs[f]);
     }
 
     /* 6) Profil d'une fille : toucher la grande photo = photo suivante */
