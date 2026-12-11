@@ -110,13 +110,10 @@
       h += slots();
       h += '<button data-act="verifsend" style="width:100%;min-height:54px;border:0;border-radius:16px;background:#FF2E93;color:#FFFFFF;font-weight:800;font-size:17px">' + (state.busy ? 'Envoi…' : 'Envoyer à nouveau') + '</button>';
     } else {
-      h += '<h2 style="font-size:28px;color:#FFC83D;margin:8px 0 14px">Merci pour ton inscription</h2>';
-      h += '<div style="margin:0 0 16px;padding:20px 18px;border-radius:20px;background:#FFC83D;color:#1B0B3A;text-align:center"><p style="margin:0 0 10px;font-size:22px;line-height:1.3;font-weight:800">Tu recevras un email de confirmation dès que c\'est validé.</p><p style="margin:0;font-size:19px;line-height:1.3;font-weight:700">Pense à regarder tes emails, et aussi tes spams.</p></div>';
-      h += '<div style="padding:16px;border-radius:18px;background:#2B1356;border:2px solid #4A2A8A">';
-      h += '<p style="margin:0 0 10px">Cotable est un club privé de femmes qui se retrouvent pour partager une table autour d\'un dîner, dans un cadre convivial et respectueux.</p>';
-      h += '<p style="margin:0 0 10px">Pour garantir la sécurité et l\'intimité de nos groupes, notre équipe vérifie chaque dossier avant de l\'activer.</p>';
-      h += '<p style="margin:0">Notre équipe Cotable vérifie ton identité et ton profil.</p></div>';
-      h += '<p class="muted" style="margin:14px 0">' + PROTECT + '</p>';
+      var nm = p.prenom ? ' ' + esc(String(p.prenom).trim()) + ',' : '';
+      h += '<div style="margin:8px 0 12px;padding:18px 16px;border-radius:20px;background:#FFC83D;color:#1B0B3A;text-align:center"><p style="margin:0 0 8px;font-size:22px;line-height:1.2;font-weight:800">Merci' + nm + ' pour ton inscription !</p><p style="margin:0 0 6px;font-size:15px;line-height:1.3;font-weight:600">Tu recevras un email de confirmation dès que c\'est validé.</p><p style="margin:0;font-size:15px;line-height:1.3;font-weight:600">Pense à regarder tes emails, et aussi tes spams.</p></div>';
+      h += '<div style="padding:14px 16px;border-radius:18px;background:#2B1356;border:2px solid #4A2A8A"><p style="margin:0;font-size:15px;line-height:1.45">Cotable est un club privé de femmes qui se retrouvent autour d\'une table, dans un cadre convivial et respectueux. Pour garantir la sécurité et l\'intimité de chacune, notre équipe vérifie ton identité et ton profil avant d\'activer ton compte.</p></div>';
+      h += '<p class="muted" style="margin:12px 0">' + PROTECT + '</p>';
       h += '<button data-act="verifrefresh" style="width:100%;min-height:54px;border:0;border-radius:16px;background:#FF2E93;color:#FFFFFF;font-weight:800;font-size:17px">' + (state.busy ? 'Vérification…' : 'Actualiser') + '</button>';
     }
     return h + '</div>' + footer();
