@@ -6,6 +6,7 @@
 
   function mine() { return state.session && jwtUser(state.session.access_token); }
 
+  /* Reduit une photo (max 1400 px) pour que la piece reste lisible */
   function bigPhoto(file) {
     return new Promise(function (res, rej) {
       var url = URL.createObjectURL(file), im = new Image();
@@ -26,10 +27,12 @@
       .then(function (r) { if (!r.ok) throw new Error('upload'); });
   }
 
+  /* Les colonnes existent-elles dans la base ? (sinon on ne bloque rien) */
   oldFetch('/rest/v1/profiles?select=verif_status&limit=1').then(function (r) {
     if (r.ok) { ready = true; render(); }
   }).catch(function () {});
 
+  /* A la creation du profil : on envoie d'abord les deux photos, puis on ajoute leurs chemins */
   authFetch = function (path, opts) {
     opts = opts || {};
     var f = state.form || {};
@@ -45,6 +48,7 @@
     return oldFetch(path, opts);
   };
 
+  /* Les deux cases photo (piece d'identite et selfie) */
   function slot(id, title, hint, done, selfie) {
     return '<div style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#24104A;border:2px solid ' + (done ? '#3DDC84' : '#4A2A8A') + '">' +
       '<b>' + title + '</b>' + (done ? ' <span style="color:#3DDC84">✓ ajoutée</span>' : '') +
@@ -70,6 +74,7 @@
     }).catch(function () { state.msg = 'Cette photo ne peut pas être lue. Essaie une autre photo.'; render(); });
   });
 
+  /* Formulaire d'inscription : on ajoute le bloc de verification (creation seulement) */
   var oldProfile = viewProfile;
   viewProfile = function () {
     var h = oldProfile();
@@ -93,6 +98,7 @@
     return oldSave();
   };
 
+  /* Ecran affiche tant que l'inscription n'est pas validee */
   function viewVerif(status) {
     var p = state.profile || {};
     var h = topBar() + '<div class="pad">';
@@ -108,7 +114,8 @@
       h += '<div style="padding:16px;border-radius:18px;background:#2B1356;border:2px solid #4A2A8A">';
       h += '<p style="margin:0 0 10px">Cotable est un club privé de femmes qui se retrouvent pour partager une table autour d\'un dîner, dans un cadre convivial et respectueux.</p>';
       h += '<p style="margin:0 0 10px">Pour garantir la sécurité et l\'intimité de nos groupes, notre équipe vérifie chaque dossier avant de l\'activer.</p>';
-      h += '<p style="margin:0"><b>Tu recevras la confirmation dans un délai d\'une à deux heures.</b></p></div>';
+      h += '<p style="margin:0 0 10px">Notre équipe Cotable vérifie ton identité et ton profil.</p>';
+      h += '<p style="margin:0"><b>Tu recevras un email de confirmation dès que c\'est validé. Pense à regarder tes emails, et aussi tes spams.</b></p></div>';
       h += '<p class="muted" style="margin:14px 0">' + PROTECT + '</p>';
       h += '<button data-act="verifrefresh" style="width:100%;min-height:54px;border:0;border-radius:16px;background:#FF2E93;color:#FFFFFF;font-weight:800;font-size:17px">' + (state.busy ? 'Vérification…' : 'Actualiser') + '</button>';
     }
@@ -162,6 +169,7 @@
     }).then(function () { render(); }).catch(function () { state.busy = false; state.msg = 'Envoi impossible. Réessaie.'; render(); });
   }, true);
 
+  /* Page d'accueil : nouvelle pastille */
   var oldHome = viewHome;
   viewHome = function () {
     var h = oldHome();
