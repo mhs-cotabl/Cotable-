@@ -52,15 +52,14 @@
     var s = state.soiree;
     var legal = '';
     try { legal = legalChecks(); } catch (x) {}
-    var dk = legal.indexOf('<details'), de = legal.lastIndexOf('</div>');
-    var details = dk >= 0 && de > dk ? legal.slice(dk, de) : '';
-    var h = headTable('rest-back');
-    h += '<p style="margin:0 0 14px;color:#3DDC84;font-weight:800">' + (state.slot ? 'Arrivée à ' + esc(hr(state.slot)) : '') + '</p>';
+    var dk = legal.indexOf('<details'), de = legal.indexOf('</details>', dk);
+    var details = dk >= 0 && de > dk ? legal.slice(dk, de + 10) : '';
+    var h = topBar() + '<div class="pad"><button class="back" data-act="rest-back">Retour</button>';
     h += '<div style="margin:0 0 12px;padding:12px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C;color:#FF8A8A;font-weight:800;font-size:22px">⚠ Important !</div>';
-    h += '<div style="margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#2B1356;border:2px solid #4A2A8A"><p style="margin:0;font-size:15px;line-height:1.45">Cotable réunit des femmes autour d\'une table, pour un dîner convivial et respectueux. Tout comportement déplacé, harcèlement ou propos à caractère sexuel est interdit et entraîne l\'exclusion du club, conformément à la loi (article 503-1 du Code pénal).</p></div>';
-    h += '<div style="margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#2B1356;border:2px solid #FFC83D"><b style="color:#FFC83D;font-size:18px">Comment ça marche</b>' +
+    h += '<div style="margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#2B1356;border:2px solid #FFC83D"><b style="color:#FFC83D;font-size:18px">Comment ça marche</b>' +
       '<p style="margin:8px 0 0;font-size:15px;line-height:1.45">Après avoir choisi le restaurant, la date et l\'heure, tu choisis une fille pour partager ta table autour d\'un dîner. Elle reçoit ton invitation par email. Si elle accepte, c\'est un match : vous recevez toutes les deux une confirmation par email. Tu choisis alors ta formule et tu paies ta part. La table est confirmée lorsque vous avez toutes les deux payé. <b>Une fois la table confirmée, ta part n\'est plus remboursable.</b> Si l\'autre fille n\'a pas payé 24 heures avant la soirée, la table n\'est pas confirmée et tu es <b>remboursée à 100 %</b>.</p>' +
       '<p style="margin:8px 0 0;font-size:15px;line-height:1.45">Une table peut accueillir jusqu\'à quatre filles. Si une troisième ou une quatrième fille souhaite rejoindre la table, toutes celles qui y sont déjà doivent accepter. Si l\'une d\'elles refuse, la nouvelle fille ne peut pas rejoindre la table.</p></div>';
+    h += '<div style="margin:0 0 14px;padding:16px;border-radius:18px;background:linear-gradient(135deg,#3A1360,#2B1356);border:3px solid #FF2E93;box-shadow:0 0 0 2px rgba(255,200,61,.35)"><b style="color:#FFC83D;font-size:18px">Une table pour un dîner convivial et respectueux</b><p style="margin:8px 0 0;font-size:15px;line-height:1.45">Cotable réunit des femmes autour d\'une table. Tout comportement déplacé, harcèlement ou propos à caractère sexuel est interdit et entraîne l\'exclusion du club, conformément à la loi (article 503-1 du Code pénal).</p></div>';
     h += checkRow('c', 'J\'ai lu et j\'accepte.', details);
     if (state.msg) h += '<div class="err" style="margin-bottom:12px">' + esc(state.msg) + '</div>';
     h += bigBtn('gomenu', 'Continuer', !!state.slot && state.ag.c && state.ag.r);
