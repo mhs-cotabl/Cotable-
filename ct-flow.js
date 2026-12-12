@@ -51,6 +51,10 @@
     var h = oldRest.apply(this, arguments);
     if (typeof h !== 'string') return h;
     h = h.replace('Choisis la date de ta soirée.', 'Choisis la date et l\'heure de ta soirée.');
+    /* un seul vert : la date choisie. Les tables deja animees passent en jaune */
+    h = h.split('background:#3DDC84;color:#0B2A1A;cursor:pointer').join('background:#FFC83D;color:#1B0B3A;cursor:pointer');
+    h = h.split('background:#3DDC84;vertical-align:-1px').join('background:#FFC83D;vertical-align:-1px');
+    h = h.replace('class="pill" style="background:#3DDC84;color:#0B2A1A">', 'class="pill" style="background:#FFC83D;color:#1B0B3A">');
     if (!state.soirees || !state.soirees.length) return h;
     /* page plus compacte : date et heure tiennent sur l'ecran */
     h = h.split('min-height:42px').join('min-height:36px').replace('gap:6px;text-align:center', 'gap:4px;text-align:center');
@@ -61,7 +65,7 @@
       var tag = '<button data-act="soiree" data-i="' + i + '"', k = h.indexOf(tag);
       if (k >= 0) {
         var e2 = h.indexOf('>', k), seg = h.slice(k, e2);
-        seg = seg.replace('background:#FF2E93;color:#FFFFFF;', 'background:#3DDC84;color:#0B2A1A;');
+        seg = seg.replace('background:#FF2E93;color:#FFFFFF;', 'background:#3DDC84;color:#0B2A1A;').replace('background:#FFC83D;color:#1B0B3A;', 'background:#3DDC84;color:#0B2A1A;');
         h = h.slice(0, k) + seg + h.slice(e2);
       }
     }
