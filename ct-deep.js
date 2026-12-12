@@ -13,8 +13,8 @@
     var deepData = null;
     if (m) deepData = { inv: m[1], act: m[2] || 'view', t: Date.now(), step: 0 };
     else if (g) deepData = { act: 'go', sid: g[1], t: Date.now(), step: 0 };
-    if (t0 && deepData) TH = t0[1];
-    else if (deepData) save(deepData);
+    if (t0 && deepData) { TH = t0[1]; try { sessionStorage.setItem('ct_hadth', '1'); } catch (e) {} }
+    else if (deepData) { save(deepData); try { sessionStorage.removeItem('ct_hadth'); } catch (e) {} }
     if (m || g) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   } catch (e) {}
 
@@ -67,6 +67,7 @@
     return -1;
   }
 
+  function hadTh() { try { return sessionStorage.getItem('ct_hadth') === '1'; } catch (e) { return false; } }
   var tries = 0, wait = 0;
   var timer = setInterval(function () {
     var d = load();
@@ -93,11 +94,18 @@
       return;
     }
     if (d.step === 1) {
-      if (!mt.ready || state.screen !== 'inbox') { if (++wait > 40) { save(null); clearInterval(timer); } return; }
+      if (!mt.ready || state.screen !== 'inbox') {
+        if (++wait > 40) {
+          save(null); clearInterval(timer);
+          mt.msg = 'Le chargement de l\'invitation a pris trop de temps. Touche de nouveau le bouton de l\'email. [diagnostic : lien avec connexion automatique = ' + (hadTh() ? 'oui' : 'non') + ', écran = ' + state.screen + ', prêt = ' + (mt.ready ? 'oui' : 'non') + ']';
+          render();
+        }
+        return;
+      }
       var i = indexOfInv(mt.inbox, d.inv);
       if (i < 0) {
         save(null); clearInterval(timer);
-        mt.msg = 'Cette invitation n\'est pas dans le compte connecté (' + (state.profile.prenom || 'ce compte') + '). Elle est peut-être déjà traitée ou expirée, ou le lien a été ouvert avec un autre compte. Déconnecte-toi, puis touche de nouveau le bouton de l\'email.';
+        mt.msg = 'Cette invitation n\'est pas dans le compte connecté (' + (state.profile.prenom || 'ce compte') + '). Elle est peut-être déjà traitée ou expirée, ou le lien a été ouvert avec un autre compte. Déconnecte-toi, puis touche de nouveau le bouton de l\'email.' + ' [diagnostic : lien avec connexion automatique = ' + (hadTh() ? 'oui' : 'non') + ', invitations reçues = ' + ((mt.inbox || []).length) + ']';
         render(); return;
       }
       if (d.act === 'view') { save(null); clearInterval(timer); press('mt-view', i); return; }
