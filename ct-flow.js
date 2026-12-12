@@ -22,8 +22,28 @@
     var el = e.target && e.target.closest ? e.target.closest('[data-act="ct-dh"]') : null;
     if (!el) return;
     e.stopImmediatePropagation(); e.preventDefault();
+    if (!state.pick) { state.msg = 'Choisis d\'abord une date.'; render(); return; }
     if (!state.slot) { state.msg = 'Choisis ton heure pour continuer.'; render(); return; }
     state.msg = ''; state.screen = 'hour'; render();
+  }, true);
+
+  /* Garde la position de l'ecran quand on touche une date ou une heure */
+  var lastScr = '';
+  var oldRender = render;
+  render = function () {
+    var y = window.pageYOffset || 0, same = state.screen === 'rest' && lastScr === 'rest';
+    lastScr = state.screen;
+    oldRender.apply(this, arguments);
+    if (same) window.scrollTo(0, y);
+  };
+
+  /* Heure touchee avant d'avoir choisi une date */
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act="slot"]') : null;
+    if (!el || state.screen !== 'rest') return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (!state.pick) { state.msg = 'Choisis d\'abord une date.'; render(); return; }
+    state.slot = el.getAttribute('data-v'); state.msg = ''; render();
   }, true);
 
   var oldRest = viewRest;
@@ -31,16 +51,31 @@
     var h = oldRest.apply(this, arguments);
     if (typeof h !== 'string') return h;
     h = h.replace('Choisis la date de ta soirée.', 'Choisis la date et l\'heure de ta soirée.');
+    if (!state.soirees || !state.soirees.length) return h;
+    /* page plus compacte : date et heure tiennent sur l'ecran */
+    h = h.split('min-height:42px').join('min-height:36px').replace('gap:6px;text-align:center', 'gap:4px;text-align:center');
+    h = h.replace('font-size:30px;color:#FFC83D;margin:8px 0 4px', 'font-size:24px;color:#FFC83D;margin:2px 0 2px');
     var s = state.soiree, i = s && state.soirees ? state.soirees.indexOf(s) : -1;
-    if (!state.pick || i < 0) return h;
-    var tag = '<button data-act="soiree" data-i="' + i + '"', k = h.indexOf(tag);
-    if (k >= 0) { var st = h.indexOf('style="', k); if (st >= 0) h = h.slice(0, st + 7) + 'outline:3px solid #FFC83D;outline-offset:2px;' + h.slice(st + 7); }
-    var b = '<div style="margin:16px 0 0"><p style="margin:0 0 4px;font-weight:800;font-size:18px">' + esc(fmtDate(s.date)) + '</p>' +
-      '<h3 style="font-size:22px;margin:0 0 4px">Choisis ton heure</h3><p class="muted" style="margin:0 0 10px">Ton heure sera celle de la table.</p><div style="margin-bottom:18px">';
-    ['19:00', '20:00', '21:00'].forEach(function (t) { var on = state.slot === t; b += '<button data-act="slot" data-v="' + t + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="' + chipStyle(on) + ';font-size:17px;padding:0 22px">' + hr(t) + '</button>'; });
+    var on0 = !!(state.pick && i >= 0);
+    if (on0) {
+      var tag = '<button data-act="soiree" data-i="' + i + '"', k = h.indexOf(tag);
+      if (k >= 0) {
+        var e2 = h.indexOf('>', k), seg = h.slice(k, e2);
+        seg = seg.replace('background:#FF2E93;color:#FFFFFF;', 'background:#3DDC84;color:#0B2A1A;');
+        h = h.slice(0, k) + seg + h.slice(e2);
+      }
+    }
+    var b = '<div style="margin:12px 0 0"><p style="margin:0 0 6px;font-weight:800;font-size:17px">' + (on0 ? esc(fmtDate(s.date)) : 'Choisis ton heure') + '</p><div style="margin-bottom:10px;' + (on0 ? '' : 'opacity:.5') + '">';
+    ['19:00', '20:00', '21:00'].forEach(function (t) {
+      var on = on0 && state.slot === t;
+      var st2 = chipStyle(false);
+      if (on) st2 = 'min-height:44px;padding:0 16px;margin:0 8px 0 0;border-radius:99px;font-weight:800;border:2px solid #3DDC84;background:#3DDC84;color:#0B2A1A';
+      else st2 = st2.replace('margin:0 8px 8px 0', 'margin:0 8px 0 0');
+      b += '<button data-act="slot" data-v="' + t + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="' + st2 + ';font-size:17px;padding:0 22px">' + hr(t) + '</button>';
+    });
     b += '</div>';
-    if (state.msg) b += '<div class="err" style="margin-bottom:12px">' + esc(state.msg) + '</div>';
-    b += bigBtn('ct-dh', 'Continuer', !!state.slot) + '</div>';
+    if (state.msg) b += '<div class="err" style="margin-bottom:10px">' + esc(state.msg) + '</div>';
+    b += bigBtn('ct-dh', 'Continuer', !!(on0 && state.slot)) + '</div>';
     var m = h.lastIndexOf('</div>' + footer());
     return m < 0 ? h + b : h.slice(0, m) + b + h.slice(m);
   };
