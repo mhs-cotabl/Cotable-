@@ -34,7 +34,7 @@ a{color:#FFC83D}
 <script src="app1.js"></script>
 <script src="app2.js"></script>
 <script src="ct-fille.js"></script>
-<script src="ct-cgu.js"></script>
+<script src="ct-cgu.js?v=2"></script>
 <script src="ct-home.js"></script>
 <script src="ct-photos.js"></script>
 <script src="ct-verif.js?v=3"></script>
@@ -45,6 +45,7 @@ a{color:#FFC83D}
 <script src="ct-req.js?v=1"></script>
 <script src="ct-flow.js?v=1"></script>
 <script src="ct-solo.js?v=2"></script>
+<script src="ct-pay.js?v=1"></script>
 <script>
 footer = function (home) {
   return '<div class="foot" style="font-size:12px;padding:12px 24px 24px">' + (home ? 'Cotable, un service de MHS, agence, DMC, événementiel · ' : '') + '<a href="mailto:contact@cotable.club">contact@cotable.club</a></div>';
@@ -53,14 +54,14 @@ footer = function (home) {
 /* Regle : non remboursable une fois la table confirmee (les deux ont paye) ; remboursee a 100 % si non confirmee 24 h avant */
 (function () {
   conditionsRed = function () {
-    return '<div style="margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C"><b style="color:#FF8A8A">Conditions d\'annulation et de paiement</b><ul style="margin:8px 0 0;padding-left:20px;color:#FFFFFF;font-size:15px"><li><b>Non remboursable une fois la table confirmée</b> (quand vous avez toutes les deux payé).</li><li>Si l\'autre fille n\'a pas payé 24 heures avant la soirée, la table n\'est pas confirmée et tu es remboursée à 100 %.</li><li>Tolérance de retard : 30 minutes.</li><li>Tu as 2 heures après ta réservation pour envoyer ton reçu de virement.</li></ul></div>';
+    return '<div style="margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C"><b style="color:#FF8A8A">Conditions d\'annulation et de paiement</b><ul style="margin:8px 0 0;padding-left:20px;color:#FFFFFF;font-size:15px"><li><b>Non remboursable une fois la table confirmée</b> (quand vous avez toutes les deux payé).</li><li>Si l\'autre fille n\'a pas payé 24 heures avant la soirée, la table n\'est pas confirmée et tu es remboursée à 100 %.</li><li>Tolérance de retard : 30 minutes.</li><li>Le paiement se fait en ligne par carte bancaire, sur la page sécurisée de la banque (CMI).</li></ul></div>';
   };
 })();
 
 function ctRule(h) {
   if (typeof h !== 'string') return h;
   var p6 = "Une table est confirmée seulement lorsque toutes les participantes de cette table ont payé leur part. Tant que ce n'est pas le cas, ta place est réservée mais la table n'est pas confirmée. Si la table n'est pas confirmée 24 heures avant la soirée, elle est annulée et tu es remboursée de la totalité des sommes versées.";
-  var p7 = "Une fois la table confirmée, c'est-à-dire lorsque toutes les participantes ont payé, ta réservation n'est plus remboursable, y compris en cas d'annulation de ta part ou d'absence. Cette règle t'est rappelée avant le paiement. Si la soirée est annulée par Cotable, ou si la table n'est pas confirmée 24 heures avant la soirée, tu es remboursée de la totalité des sommes versées, au plus tard dans les 15 jours, par le moyen que tu auras indiqué. Les droits que la loi marocaine te garantit comme consommatrice (loi n° 31-08) restent applicables.";
+  var p7 = "Une fois la table confirmée, c'est-à-dire lorsque toutes les participantes ont payé, ta réservation n'est plus remboursable, y compris en cas d'annulation de ta part ou d'absence. Cette règle t'est rappelée avant le paiement. Si la soirée est annulée par Cotable, ou si la table n'est pas confirmée 24 heures avant la soirée, tu es remboursée de la totalité des sommes versées, au plus tard dans les 15 jours, sur la carte utilisée pour le paiement. Les droits que la loi marocaine te garantit comme consommatrice (loi n° 31-08) restent applicables.";
   h = h.replace(/(<b>6\. )[^<]*(<\/b><\/p>\s*<p style="margin:0">)[\s\S]*?(<\/p>)/, function (m, a, b, c) { return a + 'Confirmation de la table' + b + p6 + c; });
   h = h.replace(/(<b>7\. [^<]*<\/b><\/p>\s*<p style="margin:0">)[\s\S]*?(<\/p>)/, function (m, a, c) { return a + p7 + c; });
   return h;
