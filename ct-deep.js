@@ -31,6 +31,8 @@
       } else { throw new Error('lien'); }
     }).catch(function () {
       save(deepData);
+      /* jeton deja utilise (l'autre bouton de l'email) mais tu es deja connectee : on continue avec ta session */
+      if (state.session) return;
       saveSession(null); state.session = null; state.profile = null;
       state.screen = 'login'; state.mode = 'login';
       state.msg = 'Ce lien a expiré ou a déjà été utilisé. Entre ton email pour recevoir un nouveau lien : tu arriveras directement sur l\'invitation.';
