@@ -14,8 +14,16 @@
       });
     });
   }
+  function limitFr(iso) {
+    var tz = 'Africa/Casablanca', d = new Date(iso), now = new Date();
+    function day(x) { return x.toLocaleDateString('en-CA', { timeZone: tz }); }
+    var lab = day(d) === day(now) ? 'aujourd\'hui' : (day(d) === day(new Date(now.getTime() + 86400000)) ? 'demain' : d.toLocaleDateString('fr-FR', { timeZone: tz, weekday: 'long', day: 'numeric', month: 'long' }));
+    var p = d.toLocaleTimeString('fr-FR', { timeZone: tz, hour: '2-digit', minute: '2-digit' }).split(':');
+    return lab + ' à ' + Number(p[0]) + 'h' + (p[1] === '00' ? '' : p[1]);
+  }
   function friendly(e) {
     var m = String((e && e.message) || e || '');
+    if (m.indexOf('pour inviter') >= 0) return 'Trop tard pour inviter : une invitation doit partir au moins 26 h avant la soirée, pour laisser le temps de répondre et de payer.';
     if (m.indexOf('trop tard') >= 0) return 'Trop tard : on ne peut plus rejoindre une table moins de 20 h avant l\'arrivée.';
     if (m.indexOf('non validee') >= 0) return 'Ton inscription est en cours de vérification. Tu pourras glisser les profils dès qu\'elle sera validée.';
     if (m.indexOf('ne cherche plus') >= 0) return 'Cette fille ne cherche plus de table pour cette soirée.';
@@ -80,10 +88,10 @@
   /* ---------- actions ---------- */
   function like(c, ctxInbox) {
     if (mt.busy) return; mt.busy = true;
-    rpc('invite_send', { p_soiree: c.soiree_id, p_to: c.id }).then(function () {
+    rpc('invite_send', { p_soiree: c.soiree_id, p_to: c.id }).then(function (res) {
       mt.busy = false; mt.detail = null;
       ['cands', 'others'].forEach(function (k) { mt[k] = (mt[k] || []).filter(function (x) { return !(x.id === c.id && x.soiree_id === c.soiree_id); }); });
-      mt.msg = 'Invitation envoyée à ' + c.prenom + '. Elle a 24 h pour répondre. Tu verras sa réponse dans « Mes invitations et matchs ».';
+      mt.msg = 'Invitation envoyée à ' + c.prenom + '. ' + (res && res.expires_at ? 'Elle a jusqu\'à ' + limitFr(res.expires_at) + ' pour répondre.' : 'Elle a un délai limité pour répondre.') + ' Tu verras sa réponse dans « Mes invitations et matchs ».';
       loadInbox().then(render);
     }).catch(function (e) { mt.busy = false; mt.msg = friendly(e); mt.detail = null; render(); });
   }
@@ -126,7 +134,7 @@
     return topBar() + '<div class="pad"><button class="back" data-act="' + back + '">Retour</button>';
   }
   function badge() { return mt.inbox.length ? ' <span style="display:inline-block;min-width:24px;padding:0 7px;border-radius:99px;background:' + PINK + ';color:#fff;font-size:14px;text-align:center">' + mt.inbox.length + '</span>' : ''; }
-    function inboxBtn() {
+  function inboxBtn() {
     return '<button data-act="mt-inbox" style="width:100%;min-height:52px;margin:0 0 14px;border:2px solid ' + YEL + ';border-radius:16px;background:rgba(255,200,61,.12);color:' + YEL + ';font-weight:800;font-size:16px">Mes invitations et matchs' + badge() + '</button>';
   }
 
@@ -195,7 +203,7 @@
     mt.matches.forEach(function (m, i) {
       h += '<div class="card" style="cursor:default;border-color:' + GRN + '"><div style="display:flex;gap:12px;align-items:center">' + avatar(m.with.photo, m.with.prenom, 56) + '<div><b>Match avec ' + esc(m.with.prenom) + '</b><p class="muted" style="margin:2px 0 0">' + esc(fmtDate(m.date)) + ' · ' + esc(m.resto) + '</p></div></div>';
       h += m.paid ? '<p style="margin:10px 0 0;color:' + GRN + ';font-weight:700">Ta réservation est enregistrée.</p><button data-act="mine" style="width:100%;min-height:48px;margin-top:8px;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Voir mes réservations</button>'
-                : '<button data-act="mt-go" data-i="' + i + '" style="width:100%;min-height:52px;margin-top:10px;border:0;border-radius:16px;background:' + PINK + ';color:#fff;font-weight:800;font-size:16px">Choisir ma formule et payer ma part</button>';
+        : '<button data-act="mt-go" data-i="' + i + '" style="width:100%;min-height:52px;margin-top:10px;border:0;border-radius:16px;background:' + PINK + ';color:#fff;font-weight:800;font-size:16px">Choisir ma formule et payer ma part</button>';
       h += '</div>';
     });
     h += '<h3 style="font-size:20px;margin:18px 0 8px">Invitations reçues</h3>';
