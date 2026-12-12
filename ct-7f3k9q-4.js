@@ -32,6 +32,7 @@
     if (st.tab === 'matchs') return viewMatchs();
     if (st.matchs === undefined && st.ok && st.loaded) loadMatches();
     var h = oldHome();
+    if (st.tab && st.tab !== 'home') return h; /* la tuile Matchs seulement sur l'accueil */
     var n = st.matchs ? st.matchs.length : 0;
     var tile = '<button data-act="tab" data-t="matchs" style="min-height:150px;padding:14px;border-radius:24px;border:3px solid ' + (n ? '#FF2E93' : '#4A2A8A') + ';background:#2B1356;color:#fff;text-align:center;font-size:19px;font-weight:800"><span style="font-size:52px;display:block;line-height:1.1;margin-bottom:6px">💞</span>Matchs' + (n ? '<br><span style="font-weight:700;font-size:14px;color:#FF2E93">' + n + '</span>' : '') + '</button>';
     var j = h.lastIndexOf('</div>');
@@ -54,15 +55,16 @@
     n++;
     if (n > 1000) { clearInterval(t); return; }
     if (st.ok === false) { clearInterval(t); return; }
-    if (st.ok && st.loaded) {
-      clearInterval(t);
-      if (!st.city) {
-        /* l'ecran « Choisis la ville » s'affiche : on prend Marrakech automatiquement */
-        render();
-        var b = document.querySelector('[data-act="admcity"][data-c="Marrakech"]') || document.querySelector('[data-act="admcity"]');
-        if (b) b.click();
-      }
-      st.tab = want; st.toast = ''; st.ask = ''; render();
-    }
+    if (st.ok && st.loaded) { clearInterval(t); st.tab = want; st.toast = ''; st.ask = ''; render(); }
   }, 300);
+})();
+
+/* Les boutons des restaurants en haut de page : seulement dans le calendrier (le seul endroit où il faut choisir) */
+(function () {
+  var oldHead = head;
+  head = function () {
+    var h = oldHead.apply(this, arguments);
+    if (st.tab === 'cal') return h;
+    return h.replace(/<div style="margin-bottom:10px">(<button data-act="rest"[\s\S]*?<\/button>)+<\/div>/, '');
+  };
 })();
