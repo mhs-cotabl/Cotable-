@@ -1,4 +1,4 @@
-/* Cotable : liens des emails (voir le profil / accepter / payer directement) */
+/* Cotable : liens de l'email d'invitation (voir le profil / accepter directement) */
 (function () {
   var KEY = 'ct_deep';
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
@@ -16,7 +16,8 @@
     }
   } catch (e) {}
 
-  /* le lien de connexion garde la destination (même si le lien s'ouvre dans un autre navigateur) */
+
+  /* le lien de connexion garde l'invitation (même si le lien s'ouvre dans un autre navigateur) */
   try {
     var of = window.fetch;
     window.fetch = function (u, o) {
@@ -72,7 +73,11 @@
     if (d.step === 1) {
       if (!mt.ready || state.screen !== 'inbox') { if (++wait > 40) { save(null); clearInterval(timer); } return; }
       var i = indexOfInv(mt.inbox, d.inv);
-      if (i < 0) { save(null); clearInterval(timer); return; }
+      if (i < 0) {
+        save(null); clearInterval(timer);
+        mt.msg = 'Cette invitation n\'est pas dans le compte connecté (' + (state.profile.prenom || 'ce compte') + '). Elle est peut-être déjà traitée ou expirée, ou le lien a été ouvert avec un autre compte. Déconnecte-toi, puis touche de nouveau le bouton de l\'email.';
+        render(); return;
+      }
       if (d.act === 'view') { save(null); clearInterval(timer); press('mt-view', i); return; }
       d.step = 2; d.sid = String(mt.inbox[i].soiree_id); save(d);
       press('mt-yes', i);
