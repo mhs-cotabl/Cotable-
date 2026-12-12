@@ -1,0 +1,69 @@
+/* Cotable : parcours en 2 pages. 1) date + heure, "Continuer". 2) Important / Comment ca marche + case, "Continuer". */
+(function () {
+  var flag = false;
+
+  /* Clic sur une date libre : on reste sur le calendrier, les heures apparaissent dessous */
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act="soiree"]') : null;
+    if (el) flag = true;
+  }, true);
+
+  var oldOpen = openSoiree;
+  openSoiree = function (s) {
+    var mine = flag; flag = false;
+    oldOpen(s);
+    if (mine && s && !isActive(s)) { state.pick = true; state.screen = 'rest'; render(); }
+    else state.pick = false;
+  };
+  var oldOpenRest = openRest;
+  openRest = function (r) { state.pick = false; return oldOpenRest(r); };
+
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act="ct-dh"]') : null;
+    if (!el) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (!state.slot) { state.msg = 'Choisis ton heure pour continuer.'; render(); return; }
+    state.msg = ''; state.screen = 'hour'; render();
+  }, true);
+
+  var oldRest = viewRest;
+  viewRest = function () {
+    var h = oldRest.apply(this, arguments);
+    if (typeof h !== 'string') return h;
+    h = h.replace('Choisis la date de ta soirée.', 'Choisis la date et l\'heure de ta soirée.');
+    var s = state.soiree, i = s && state.soirees ? state.soirees.indexOf(s) : -1;
+    if (!state.pick || i < 0) return h;
+    var tag = '<button data-act="soiree" data-i="' + i + '"', k = h.indexOf(tag);
+    if (k >= 0) { var st = h.indexOf('style="', k); if (st >= 0) h = h.slice(0, st + 7) + 'outline:3px solid #FFC83D;outline-offset:2px;' + h.slice(st + 7); }
+    var b = '<div style="margin:16px 0 0"><p style="margin:0 0 4px;font-weight:800;font-size:18px">' + esc(fmtDate(s.date)) + '</p>' +
+      '<h3 style="font-size:22px;margin:0 0 4px">Choisis ton heure</h3><p class="muted" style="margin:0 0 10px">Ton heure sera celle de la table.</p><div style="margin-bottom:18px">';
+    ['19:00', '20:00', '21:00'].forEach(function (t) { var on = state.slot === t; b += '<button data-act="slot" data-v="' + t + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="' + chipStyle(on) + ';font-size:17px;padding:0 22px">' + hr(t) + '</button>'; });
+    b += '</div>';
+    if (state.msg) b += '<div class="err" style="margin-bottom:12px">' + esc(state.msg) + '</div>';
+    b += bigBtn('ct-dh', 'Continuer', !!state.slot) + '</div>';
+    var m = h.lastIndexOf('</div>' + footer());
+    return m < 0 ? h + b : h.slice(0, m) + b + h.slice(m);
+  };
+
+  /* Page 2 : Important / Comment ca marche */
+  var oldHour = viewHour;
+  viewHour = function () {
+    if (!state.session) return oldHour.apply(this, arguments);
+    var s = state.soiree;
+    var legal = '';
+    try { legal = legalChecks(); } catch (x) {}
+    var dk = legal.indexOf('<details'), de = legal.lastIndexOf('</div>');
+    var details = dk >= 0 && de > dk ? legal.slice(dk, de) : '';
+    var h = headTable('rest-back');
+    h += '<p style="margin:0 0 14px;color:#3DDC84;font-weight:800">' + (state.slot ? 'Arrivée à ' + esc(hr(state.slot)) : '') + '</p>';
+    h += '<div style="margin:0 0 12px;padding:12px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C;color:#FF8A8A;font-weight:800;font-size:22px">⚠ Important !</div>';
+    h += '<div style="margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#2B1356;border:2px solid #4A2A8A"><p style="margin:0;font-size:15px;line-height:1.45">Cotable réunit des femmes autour d\'une table, pour un dîner convivial et respectueux. Tout comportement déplacé, harcèlement ou propos à caractère sexuel est interdit et entraîne l\'exclusion du club, conformément à la loi (article 503-1 du Code pénal).</p></div>';
+    h += '<div style="margin:0 0 14px;padding:14px 16px;border-radius:16px;background:#2B1356;border:2px solid #FFC83D"><b style="color:#FFC83D;font-size:18px">Comment ça marche</b>' +
+      '<p style="margin:8px 0 0;font-size:15px;line-height:1.45">Après avoir choisi le restaurant, la date et l\'heure, tu choisis une fille pour partager ta table autour d\'un dîner. Elle reçoit ton invitation par email. Si elle accepte, c\'est un match : vous recevez toutes les deux une confirmation par email. Tu choisis alors ta formule et tu paies ta part. La table est confirmée lorsque vous avez toutes les deux payé. <b>Une fois la table confirmée, ta part n\'est plus remboursable.</b> Si l\'autre fille n\'a pas payé 24 heures avant la soirée, la table n\'est pas confirmée et tu es <b>remboursée à 100 %</b>.</p>' +
+      '<p style="margin:8px 0 0;font-size:15px;line-height:1.45">Une table peut accueillir jusqu\'à quatre filles. Si une troisième ou une quatrième fille souhaite rejoindre la table, toutes celles qui y sont déjà doivent accepter. Si l\'une d\'elles refuse, la nouvelle fille ne peut pas rejoindre la table.</p></div>';
+    h += checkRow('c', 'J\'ai lu et j\'accepte.', details);
+    if (state.msg) h += '<div class="err" style="margin-bottom:12px">' + esc(state.msg) + '</div>';
+    h += bigBtn('gomenu', 'Continuer', !!state.slot && state.ag.c && state.ag.r);
+    return h + '</div>';
+  };
+})();
