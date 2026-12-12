@@ -26,6 +26,7 @@
       var a = h.indexOf('<h3 style="font-size:22px;margin:0 0 10px">Les menus</h3>'), b = h.indexOf('<p class="muted" style="margin:0 0 16px">Frais de service');
       if (a >= 0 && b > a) h = h.slice(0, a) + cards + h.slice(b);
     }
+    h = h.replace(/<div style="margin:0 0 12px;padding:14px 16px;border-radius:16px;background:#2B1356;border:2px solid #FFC83D"><b style="color:#FFC83D">À savoir avant de payer<\/b>[\s\S]*?<\/p><\/div>/g, '');
     return fixRule(h);
   };
   if (typeof viewDone === 'function') {
