@@ -4,17 +4,39 @@
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } }
   function save(d) { try { if (d) localStorage.setItem(KEY, JSON.stringify(d)); else localStorage.removeItem(KEY); } catch (e) {} }
 
+  /* lien de l'email : connexion automatique (th = jeton à usage unique), puis ouverture de l'invitation */
+  var TH = null;
   try {
+    var t0 = /[?&]th=([0-9a-fA-F]{20,128})/.exec(location.search);
     var m = /[?&]inv=([0-9a-fA-F-]{36})(?:&do=(view|yes))?/.exec(location.search);
     var g = /[?&]go=([0-9a-fA-F-]{36})/.exec(location.search);
-    if (m) {
-      save({ inv: m[1], act: m[2] || 'view', t: Date.now(), step: 0 });
-      try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    } else if (g) {
-      save({ act: 'go', sid: g[1], t: Date.now(), step: 0 });
-      try { history.replaceState(null, '', location.pathname); } catch (e) {}
-    }
+    var deepData = null;
+    if (m) deepData = { inv: m[1], act: m[2] || 'view', t: Date.now(), step: 0 };
+    else if (g) deepData = { act: 'go', sid: g[1], t: Date.now(), step: 0 };
+    if (t0 && deepData) TH = t0[1];
+    else if (deepData) save(deepData);
+    if (m || g) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   } catch (e) {}
+
+  if (TH) {
+    fetch(SB_URL + '/auth/v1/verify', {
+      method: 'POST',
+      headers: { apikey: SB_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: 'magiclink', token_hash: TH })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); }).then(function (x) {
+      if (x.ok && x.j && x.j.access_token) {
+        saveSession({ access_token: x.j.access_token, refresh_token: x.j.refresh_token, expires_at: Math.floor(Date.now() / 1000) + (+x.j.expires_in || 3600) });
+        save(deepData);
+        location.replace(location.pathname);
+      } else { throw new Error('lien'); }
+    }).catch(function () {
+      save(deepData);
+      saveSession(null); state.session = null; state.profile = null;
+      state.screen = 'login'; state.mode = 'login';
+      state.msg = 'Ce lien a expiré ou a déjà été utilisé. Entre ton email pour recevoir un nouveau lien : tu arriveras directement sur l\'invitation.';
+      render();
+    });
+  }
 
 
   /* le lien de connexion garde l'invitation (même si le lien s'ouvre dans un autre navigateur) */
