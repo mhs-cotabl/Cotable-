@@ -5,6 +5,12 @@
     var h = oldView();
     if (state.mode === 'signup' && state.msg !== 'sent') {
       var row = checkRow('g', 'Je confirme que je suis une femme et que Cotable est 100 % réservé aux filles.', '');
+      var legal = '', sv = state.rest;
+      try { if (!sv) state.rest = { name: '' }; legal = legalChecks(); } catch (x) {}
+      state.rest = sv;
+      var dk = legal.indexOf('<details'), de = legal.indexOf('</details>', dk);
+      var details = dk >= 0 && de > dk ? legal.slice(dk, de + 10) : '';
+      row += checkRow('cg', 'J\'ai lu et j\'accepte les conditions générales de Cotable.', details);
       h = h.replace('<button data-act="send"', row + '<button data-act="send"');
     }
     return h;
@@ -15,6 +21,7 @@
     var su = state.mode === 'signup';
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { state.msg = 'Entre un email valide.'; render(); return; }
     if (su && !(state.ag && state.ag.g)) { state.msg = 'Coche la case pour confirmer que tu es une fille.'; render(); return; }
+    if (su && !(state.ag && state.ag.cg)) { state.msg = 'Coche la case pour accepter les conditions générales.'; render(); return; }
     state.busy = true; state.msg = ''; render();
     var body = { email: email, create_user: su };
     if (su) body.data = { fille_confirmee: true, fille_confirmee_le: new Date().toISOString() };
