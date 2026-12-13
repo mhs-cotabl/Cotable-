@@ -1,100 +1,146 @@
-/* Cotable : conditions generales (version decembre 2026) */
+/* Cotable : parcours "Je suis avec des copines, je reserve ma table" (2 a 4 personnes, sans match).
+   La fille inscrite reserve et paie pour toute la table. Elle indique le nom et l'age de chaque copine
+   et atteste sur l'honneur que ce sont des femmes de 18 ans ou plus. */
 (function () {
-  var CGU = `<div style="max-height:380px;overflow:auto;margin:8px 0 0;padding:12px 14px;border-radius:12px;background:#24104A;font-size:14px;line-height:1.5;color:#E6DAFB">
-<p style="margin:0 0 10px"><b>Conditions générales d'utilisation et de vente de Cotable</b><br><i>Version de décembre 2026</i></p>
+  var NOTHING = '';
+  state.group = false; state.gdecl = false;
 
-<p style="margin:12px 0 4px"><b>1. Qui sommes-nous</b></p>
-<p style="margin:0">Cotable est un service de Morocco Hospitality Services (MHS), agence de voyages licenciée (licence ODV-29117), Centre d'affaires Citrine n°2, Guéliz, Marrakech, Maroc. Cotable permet à des femmes de se retrouver autour d'une table partagée dans un restaurant partenaire, et de partager l'addition. Cotable met en relation les participantes et le restaurant : Cotable n'est pas le restaurant.</p>
-
-<p style="margin:12px 0 4px"><b>2. Service réservé aux femmes de 18 ans et plus</b></p>
-<p style="margin:0">Cotable est réservé aux femmes. En t'inscrivant, tu déclares sur l'honneur que tu es une femme et que tu as 18 ans révolus. Cette déclaration est enregistrée avec la date. Une fausse déclaration entraîne la suppression du compte et le refus d'accès aux tables. Les hommes ne sont pas admis sur le service.</p>
-
-<p style="margin:12px 0 4px"><b>3. Ton compte</b></p>
-<p style="margin:0">Tu t'inscris avec ton adresse email. Les informations de ton profil (prénom, âge, ville, WhatsApp, métier, photo) doivent être exactes. Tu es responsable de ton compte. Un compte est personnel : tu ne peux pas le prêter. Tu peux demander la suppression de ton compte à tout moment.</p>
-
-<p style="margin:12px 0 4px"><b>4. Réserver une place</b></p>
-<p style="margin:0">Tu choisis un restaurant, une soirée, un menu et le nombre de places. Le prix affiché comprend le menu choisi et les frais de service de Cotable, indiqués avant la validation. Tu confirmes que tu as lu ces conditions et le règlement intérieur du restaurant en cochant les cases prévues.</p>
-
-<p style="margin:12px 0 4px"><b>5. Paiement</b></p>
-<p style="margin:0">Le paiement se fait en ligne, par carte bancaire, sur la page de paiement sécurisée de la banque (CMI). Cotable ne voit et ne conserve jamais le numéro de ta carte. Ta réservation reste « en attente » tant que le paiement n'est pas accepté par la banque. Tu reçois un email quand ton paiement est validé. Si le paiement est refusé, tu peux réessayer avec une autre carte.</p>
-
-<p style="margin:12px 0 4px"><b>6. Confirmation de la table : minimum 2 personnes</b></p>
-<p style="margin:0">Une table est confirmée seulement lorsque au moins 2 personnes ont payé pour cette table. Tant que ce minimum n'est pas atteint, ta place est réservée mais la soirée n'est pas confirmée. Si personne ne te rejoint 24 heures avant la soirée, la soirée est annulée.</p>
-
-<p style="margin:12px 0 4px"><b>7. Annulation et remboursement</b></p>
-<p style="margin:0">Si la soirée est annulée par Cotable ou faute de 2ème personne, tu es remboursée de la totalité des sommes versées, au plus tard dans les 15 jours, sur la carte utilisée pour le paiement. Si tu souhaites annuler toi-même, écris-nous : le remboursement dépend du délai restant avant la soirée et de la possibilité de te remplacer. Une absence sans prévenir ne donne pas lieu à remboursement. Les droits que la loi marocaine te garantit comme consommatrice (loi n° 31-08) restent applicables.</p>
-
-<p style="margin:12px 0 4px"><b>8. Règlement du restaurant et comportement</b></p>
-<p style="margin:0">Tu respectes le règlement intérieur du restaurant, le personnel et les autres participantes, ainsi que la loi marocaine. Si tu as une allergie ou un régime particulier, tu le signales toi-même au restaurant. Cotable et le restaurant peuvent refuser l'accès ou exclure une participante dont le comportement est dangereux, irrespectueux ou illégal, sans remboursement.</p>
-<p style="margin:6px 0 0"><b>Ce que Cotable vend.</b> Cotable ne propose que la réservation d'une place à une table de restaurant, pour un repas. Cotable ne vend, ne sert, ne fournit ni n'encourage la consommation d'aucune boisson alcoolisée. Les repas et les boissons sont servis par le restaurant, sous sa seule responsabilité et dans le respect de la loi marocaine et de son règlement.</p>
-<p style="margin:6px 0 0"><b>Ton comportement.</b> Tu es seule responsable de ta consommation, de tes actes et de ton comportement avant, pendant et après la soirée, dans le restaurant comme à l'extérieur (rue, transports, autres lieux). Toute bagarre, violence, trouble à l'ordre public, infraction ou dommage que tu commets t'est personnellement imputable. Tu ne peux pas invoquer Cotable, ni le fait d'avoir réservé par Cotable, pour te justifier ou pour mettre en cause sa responsabilité. Sur demande légale des autorités compétentes, Cotable leur communique les informations qu'elle détient, conformément à la loi.</p>
-
-<p style="margin:12px 0 4px"><b>9. Rôle et responsabilité de Cotable</b></p>
-<p style="margin:0">Cotable est uniquement un outil de mise en relation et de réservation : un intermédiaire qui facilite l'organisation des tables. Cotable n'est pas le restaurant, ni l'organisatrice de ta soirée, ni ton assureur.</p>
-<p style="margin:6px 0 0"><b>Litiges entre participantes.</b> Les participantes se rencontrent librement et agissent en leur nom propre. En cas de désaccord, de dispute, de comportement ou de dommage entre participantes, Cotable n'intervient pas, ne prend pas parti, ne juge pas et n'est pas partie au litige. Les participantes le règlent entre elles, ou avec le restaurant, et s'engagent à ne pas engager la responsabilité de Cotable pour des faits commis par une autre participante.</p>
-<p style="margin:6px 0 0"><b>Restaurant.</b> Le service, la qualité et la sécurité des lieux relèvent du restaurant. Cotable n'est pas responsable de ces points.</p>
-<p style="margin:6px 0 0"><b>Sécurité personnelle.</b> Cotable ne vérifie pas l'identité des participantes au-delà de leur déclaration d'inscription. Tu restes prudente comme pour toute rencontre, tu gardes tes affaires avec toi, et tu es seule responsable de ta consommation, de tes déplacements et de ton retour.</p>
-<p style="margin:6px 0 0"><b>Limite.</b> Dans la mesure permise par la loi, la responsabilité de Cotable, si elle est engagée, est limitée au montant que tu as payé pour la réservation concernée. Cotable n'est pas responsable des événements hors de son contrôle (force majeure : panne, fermeture du restaurant sur ordre des autorités, intempéries, etc.), qui peuvent entraîner l'annulation d'une soirée, avec remboursement selon l'article 7.</p>
-<p style="margin:6px 0 0"><b>Droits impératifs.</b> Rien dans ces conditions ne limite les droits que la loi marocaine ne permet pas de limiter, notamment ceux de la loi n° 31-08 sur la protection du consommateur.</p>
-
-<p style="margin:12px 0 4px"><b>10. Sécurité, signalement et suspension</b></p>
-<p style="margin:0">Si une participante te met mal à l'aise ou ne respecte pas les règles, préviens le personnel du restaurant et écris-nous sans attendre. Cotable peut, à sa seule appréciation, avertir, suspendre ou supprimer un compte, et refuser une réservation, notamment en cas de comportement dangereux, de harcèlement, de fausse déclaration ou de non-respect de ces conditions.</p>
-<p style="margin:6px 0 0">Cotable n'a pas l'obligation de surveiller les participantes ni les échanges entre elles. Les échanges en dehors de Cotable (WhatsApp, réseaux sociaux, rencontres) se font sous ta seule responsabilité.</p>
-<p style="margin:12px 0 4px"><b>11. Ta responsabilité et garantie</b></p>
-<p style="margin:0">Tu es responsable des dommages que tu causes aux autres participantes, au restaurant ou à des tiers. Si Cotable est mise en cause à cause de ton comportement ou d'une fausse déclaration de ta part, tu t'engages à la garantir des conséquences, dans la mesure permise par la loi.</p>
-<p style="margin:12px 0 4px"><b>12. Fraude</b></p>
-<p style="margin:0">L'utilisation d'une carte bancaire qui n'est pas la tienne, ou toute tentative de paiement frauduleux, est interdite. Elle entraîne l'annulation de la réservation, la suppression du compte sans remboursement des frais engagés, et Cotable peut le signaler aux autorités compétentes.</p>
-<p style="margin:12px 0 4px"><b>13. Disponibilité du service et changements de soirée</b></p>
-<p style="margin:0">Cotable ne garantit pas qu'une table sera pleine, ni la présence, le nombre ou le profil des autres participantes. Le restaurant peut modifier un menu, un prix, un horaire ou fermer pour des raisons qui lui sont propres. Dans ce cas, Cotable te propose un autre choix ou t'annule et te rembourse la totalité, selon l'article 7. Cotable peut suspendre le service pour maintenance ou raison technique, sans que cela ouvre droit à une indemnité autre que ce remboursement.</p>
-<p style="margin:12px 0 4px"><b>14. Données personnelles (loi n° 09-08)</b></p>
-<p style="margin:0">Cotable collecte ton email, ton prénom, ton âge, ta ville, ton numéro WhatsApp, ton métier, ta photo, tes avis et l'état de ton paiement (jamais le numéro de ta carte). Ces données servent à gérer ton compte, tes réservations et les paiements, à te contacter au sujet de tes soirées, et, si tu l'acceptes, à t'envoyer les nouveautés. Les autres participantes de ta table voient ton prénom et ta photo. Le restaurant reçoit les informations utiles à ta réservation. Cotable ne vend pas tes données et ne les conserve pas plus longtemps que nécessaire. Tu as le droit d'accéder à tes données, de les corriger, de t'opposer à leur usage ou de demander leur suppression, en nous écrivant à l'adresse ci-dessous.</p>
-<p style="margin:12px 0 4px"><b>15. Avis, photos et contenus</b></p>
-<p style="margin:0">Les avis et photos que tu publies doivent être respectueux, vrais, et ne pas porter atteinte aux droits d'autrui. Tu ne publies pas la photo d'une autre personne sans son accord. Tu es responsable de ce que tu publies. Tu autorises Cotable à l'afficher sur le service. Cotable peut masquer ou supprimer un contenu contraire à ces règles.</p>
-<p style="margin:12px 0 4px"><b>16. Propriété et preuve</b></p>
-<p style="margin:0">Le nom Cotable, le site et ses contenus appartiennent à Cotable et ne peuvent pas être copiés sans autorisation. Les emails, les enregistrements du service et les données de réservation conservés par Cotable font foi entre nous, sauf preuve contraire.</p>
-<p style="margin:12px 0 4px"><b>17. Modifications, cession et validité</b></p>
-<p style="margin:0">Cotable peut modifier ces conditions. La version en ligne au moment de ta réservation s'applique à cette réservation. Cotable peut transférer le service à une autre société du même groupe, avec les mêmes engagements envers toi. Si une clause de ces conditions est déclarée nulle, les autres restent valables. En cas de différence entre deux versions linguistiques, la version française prévaut.</p>
-<p style="margin:12px 0 4px"><b>18. Loi applicable et litiges</b></p>
-<p style="margin:0">Ces conditions sont soumises au droit marocain. En cas de difficulté avec Cotable, écris-nous d'abord : nous cherchons une solution amiable. À défaut, les tribunaux compétents de Marrakech sont compétents, sous réserve des règles qui te permettent de saisir un autre tribunal.</p>
-<p style="margin:12px 0 4px"><b>19. Contact</b></p>
-<p style="margin:0">Cotable, Morocco Hospitality Services, Centre d'affaires Citrine n°2, Guéliz, Marrakech. Email : contact@cotable.club</p>
-</div>`;
-
-  var PLACEHOLDER = 'Texte des conditions générales de Cotable : à insérer après relecture par un avocat.';
-  var oldLegal = legalChecks;
-  legalChecks = function () {
-    var h = oldLegal();
-    h = h.replace('et je suis responsable de mes actes dans le restaurant.', 'et je suis seule responsable de mes actes, de ma consommation et de mon comportement, dans le restaurant comme à l\'extérieur.');
-    return h.replace('<p class="muted" style="margin:6px 0 0">' + PLACEHOLDER + '</p>', CGU);
+  /* 1) Accueil : deux boutons */
+  var oldHome = viewHome;
+  viewHome = function () {
+    var h = oldHome.apply(this, arguments);
+    if (typeof h !== 'string') return h;
+    var re = /<button data-act="restos"[\s\S]*?<\/button>/;
+    var m = re.exec(h);
+    if (!m) return h;
+    var solo = m[0].replace(/<span>[^<]*<\/span>/, '<span>Je suis seule, je partage ma table</span>');
+    var grp = m[0].replace('data-act="restos"', 'data-act="ct-grp"')
+      .replace(/<span>[^<]*<\/span>/, '<span>Je suis avec des copines, je réserve ma table</span>')
+      .replace('margin:16px 0 8px', 'margin:0 0 8px')
+      .replace('background:#FFC83D;color:#1B0B3A', 'background:#FF2E93;color:#FFFFFF');
+    return h.replace(re, solo + grp);
   };
-  /* Formulaire de profil (creation) : CGU + case obligatoire en bas */
-  var oldProfile = viewProfile;
-  viewProfile = function () {
-    var h = oldProfile();
-    if (!state.profile) {
-      var row = '<details style="margin:0 0 8px"><summary class="muted" style="cursor:pointer;padding:6px 4px">Lire les conditions générales</summary>' + CGU + '</details>' +
-        checkRow('cgp', 'J\'ai lu et j\'accepte les conditions générales de Cotable.', '');
-      h = h.replace('<button data-act="saveprofile"', row + '<button data-act="saveprofile"');
+
+  /* sur window (capture) : passe avant tous les autres gestionnaires */
+  window.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+
+    if (act === 'restos') { state.group = false; return; }
+    if (act === 'ct-grp') { state.group = true; state.gdecl = false; el.setAttribute('data-act', 'restos'); return; }
+
+    if (!state.group) return;
+
+    /* 2) Page "Important" validee : directement au choix des menus, sans match */
+    if (act === 'gomenu') {
+      var s = state.soiree;
+      var ok = state.session && s && !(isActive(s) && !state.ag.t) && !(!isActive(s) && !state.slot) && state.ag.c && state.ag.r;
+      if (!ok) return; /* l'ancien code affiche le message */
+      e.stopImmediatePropagation(); e.preventDefault();
+      state.msg = ''; state.nb = Math.min(2, Math.max(2, 2)); state.guests = []; state.gdecl = false;
+      state.pm = ['', '']; state.screen = 'menu'; render();
+      return;
     }
-    return h;
-  };
-
-  var oldSave = saveProfile;
-  saveProfile = function () {
-    if (!state.profile && !(state.ag && state.ag.cgp)) {
-      captureForm();
-      state.msg = 'Coche la case pour accepter les conditions générales.'; render(); return;
+    if (act === 'ct-gnb') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      captureGuests();
+      var top = Math.min(4, maxNb());
+      state.nb = Math.max(2, Math.min(top, state.nb + (+el.getAttribute('data-d'))));
+      while (state.pm.length < state.nb) state.pm.push('');
+      state.pm.length = state.nb; state.guests.length = Math.max(0, state.nb - 1);
+      state.msg = ''; render();
+      return;
     }
-    return oldSave();
-  };
-
-  document.addEventListener('click', function (e) {
-    var t = e.target && e.target.closest ? e.target.closest('[data-act="agree"]') : null;
-    if (t && document.getElementById('pn')) captureForm();
+    if (act === 'ct-gdecl') {
+      e.stopImmediatePropagation(); e.preventDefault();
+      captureGuests(); state.gdecl = !state.gdecl; state.msg = ''; render();
+      return;
+    }
+    if (act === 'book') {
+      captureGuests();
+      var bad = '';
+      if (state.nb < 2) bad = 'Une réservation de groupe, c\'est au minimum 2 personnes.';
+      for (var k = 0; k < state.nb && !bad; k++) if (!state.pm[k]) bad = 'Choisis un menu pour chaque personne.';
+      for (var g = 1; g < state.nb && !bad; g++) {
+        var x = state.guests[g - 1] || {};
+        if (!String(x.pn || '').trim()) bad = 'Écris le nom de la personne ' + (g + 1) + '.';
+        else if (!(parseInt(x.ag, 10) >= 18)) bad = 'Écris l\'âge de la personne ' + (g + 1) + ' (18 ans minimum).';
+      }
+      if (!bad && !state.gdecl) bad = 'Coche la case : tu attestes que les personnes avec toi sont des filles de 18 ans ou plus.';
+      if (bad) { e.stopImmediatePropagation(); e.preventDefault(); state.msg = bad; render(); }
+      return;
+    }
   }, true);
-  /* Pied de page : contact Cotable */
-  var CONTACT = 'Une question, une réclamation ? <a href="mailto:contact@cotable.club">contact@cotable.club</a>';
-  footer = function (home) {
-    return '<div class="foot" style="font-size:12px;padding:12px 24px 24px">' + (home ? 'Cotable, un service de Morocco Hospitality Services, agence de voyage, DMC, événementiel.<br>' : '') + CONTACT + '</div>';
+
+  /* le nom de la copine suffit : le reste est rempli automatiquement */
+  var oldCapture = captureGuests;
+  captureGuests = function () {
+    oldCapture.apply(this, arguments);
+    if (!state.group) return;
+    (state.guests || []).forEach(function (g) { if (g) { if (!String(g.nm || '').trim()) g.nm = '-'; if (!String(g.wa || '').trim()) g.wa = '-'; } });
+  };
+
+  /* 3) Page des menus (groupe) */
+  var oldMenu = viewMenu;
+  viewMenu = function () {
+    if (!state.group) return oldMenu.apply(this, arguments);
+    var r = state.rest, s = state.soiree, active = isActive(s), fee = Number(r.service_fee || 0);
+    var top = Math.min(4, maxNb());
+    var h = headTable('menu-back');
+    h += '<p class="muted" style="margin:0 0 16px">Arrivée à ' + esc(hr(active ? s.arrival_time : state.slot)) + '</p>';
+    if (top < 2) {
+      return h + '<div class="err">Il n\'y a plus assez de places à cette table pour un groupe. Choisis une autre date.</div></div>';
+    }
+    h += '<h3 style="font-size:22px;margin:0 0 10px">Combien de personnes ?</h3>';
+    h += '<div style="display:flex;align-items:center;gap:16px;margin:0 0 6px"><button data-act="ct-gnb" data-d="-1" aria-label="Moins" style="width:52px;height:52px;border-radius:16px;border:2px solid #4A2A8A;background:#2B1356;color:#FFC83D;font-size:26px;font-weight:800">−</button><b style="font-size:30px;min-width:40px;text-align:center">' + state.nb + '</b><button data-act="ct-gnb" data-d="1" aria-label="Plus" style="width:52px;height:52px;border-radius:16px;border:2px solid #4A2A8A;background:#2B1356;color:#FFC83D;font-size:26px;font-weight:800">+</button></div>';
+    h += '<p class="muted" style="margin:0 0 18px">Tu réserves et tu paies pour toute la table. De 2 à ' + top + ' personnes.</p>';
+    h += '<h3 style="font-size:22px;margin:0 0 10px">Les menus</h3>';
+    if (state.error) h += '<div class="err">' + esc(state.error) + '</div>';
+    else if (!state.menus) h += '<p class="muted">Chargement…</p>';
+    else {
+      state.menus.forEach(function (m) {
+        h += '<div class="card" style="cursor:default"><span class="pill">Menu ' + esc(m.letter) + '</span> <span style="font-weight:800;font-size:18px">' + esc(m.name) + '</span><span class="muted" style="display:block;margin:8px 0">' + esc(m.description || '') + '</span><span style="font-weight:800;color:#FFC83D">' + esc(m.price_mad) + ' MAD</span> <span class="muted">· hors boisson</span></div>';
+      });
+      for (var i = 0; i < state.nb; i++) {
+        h += '<div class="card" style="cursor:default"><b style="font-size:18px">' + (i === 0 ? 'Toi' : 'Personne ' + (i + 1)) + '</b><p class="muted" style="margin:6px 0 8px">Choisis ' + (i === 0 ? 'ton' : 'son') + ' menu</p><div>';
+        state.menus.forEach(function (m) { var on = state.pm[i] === m.letter; h += '<button data-act="pickp" data-p="' + i + '" data-l="' + esc(m.letter) + '" aria-pressed="' + (on ? 'true' : 'false') + '" style="' + chipStyle(on) + '">Menu ' + esc(m.letter) + '</button>'; });
+        h += '</div>';
+        if (i > 0) {
+          var g = state.guests[i - 1] || {};
+          h += '<input id="g' + i + '_pn" value="' + esc(g.pn || '') + '" placeholder="Nom de la fille" style="' + GI + ';margin-top:12px">' +
+            '<input id="g' + i + '_ag" value="' + esc(g.ag || '') + '" type="number" inputmode="numeric" placeholder="Âge" style="' + GI + '">' +
+            '<input id="g' + i + '_nm" type="hidden" value="-"><input id="g' + i + '_wa" type="hidden" value="-">';
+        }
+        h += '</div>';
+      }
+    }
+    h += '<div class="card" style="cursor:pointer;border-color:' + (state.gdecl ? '#3DDC84' : '#FFC83D') + '"><button data-act="ct-gdecl" aria-pressed="' + (state.gdecl ? 'true' : 'false') + '" style="width:100%;display:flex;gap:12px;align-items:flex-start;text-align:left;border:0;background:transparent;color:#FFFFFF;font-size:15px;line-height:1.4;padding:0"><span style="flex:none;width:26px;height:26px;border-radius:8px;border:2px solid ' + (state.gdecl ? '#3DDC84' : '#FFC83D') + ';background:' + (state.gdecl ? '#3DDC84' : 'transparent') + ';color:#0B2A1A;font-weight:800;text-align:center;line-height:22px">' + (state.gdecl ? '✓' : '') + '</span><span>J\'atteste sur l\'honneur que les personnes que je réserve avec moi sont des filles de 18 ans ou plus.</span></button></div>';
+    h += '<p class="muted" style="margin:0 0 16px">Frais de service : ' + esc(fee) + ' MAD par personne.</p>';
+    h += '<div style="margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C"><b style="color:#FF8A8A">Conditions d\'annulation et de paiement</b><ul style="margin:8px 0 0;padding-left:20px;color:#FFFFFF;font-size:15px"><li><b>Non remboursable une fois la table confirmée</b> (dès que ton paiement est accepté).</li><li>Tu paies pour toute la table, en une seule fois.</li><li>Tolérance de retard : 30 minutes.</li><li>Le paiement se fait en ligne par carte bancaire, sur la page sécurisée de la banque (CMI).</li></ul></div>';
+    if (state.msg) h += '<div class="err" style="margin-bottom:12px">' + esc(state.msg) + '</div>';
+    h += '<div style="position:sticky;bottom:0;margin:0 -24px -32px;padding:12px 24px 20px;background:#1B0B3A;border-top:1px solid #3A2370"><p style="margin:0 0 8px;font-weight:800;font-size:18px">Total : <span style="color:#FFC83D">' + totalNow() + ' MAD</span> <span class="muted" style="font-weight:400;font-size:13px">(menus + frais de service)</span></p>' + bigBtn('book', state.busy ? 'Enregistrement…' : 'Réserver', !state.busy) + '</div>';
+    return h + '</div>';
+  };
+
+  /* Page de confirmation : pas de regle de match pour un groupe */
+  var oldDone = viewDone;
+  viewDone = function () {
+    var h = oldDone.apply(this, arguments);
+    if (!state.group || typeof h !== 'string') return h;
+    var re = /<div style="margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C"><b style="color:#FF8A8A">Conditions d\'?annulation[\s\S]*?<\/ul><\/div>/;
+    return h.replace(re, '<div style="margin:0 0 16px;padding:14px 16px;border-radius:16px;background:#3A0F25;border:2px solid #FF5C5C"><b style="color:#FF8A8A">Conditions d\'annulation et de paiement</b><ul style="margin:8px 0 0;padding-left:20px;color:#FFFFFF;font-size:15px"><li><b>Non remboursable une fois la table confirmée</b> (dès que ton paiement est accepté).</li><li>Tolérance de retard : 30 minutes.</li><li>Le paiement se fait en ligne par carte bancaire, sur la page sécurisée de la banque (CMI).</li></ul></div>');
+  };
+
+  /* 4) Page "Important" : texte adapte au groupe */
+  var oldHour = viewHour;
+  viewHour = function () {
+    var h = oldHour.apply(this, arguments);
+    if (!state.group || typeof h !== 'string') return h;
+    var re1 = /<p style="margin:8px 0 0;font-size:15px;line-height:1\.45">Après avoir choisi[\s\S]*?<\/p>/;
+    var re2 = /<p style="margin:8px 0 0;font-size:15px;line-height:1\.45">Une table peut accueillir[\s\S]*?<\/p>/;
+    h = h.replace(re1, '<p style="margin:8px 0 0;font-size:15px;line-height:1.45">Après avoir choisi le restaurant, la date et l\'heure, tu réserves une table pour toi et tes copines (de 2 à 4 personnes). Tu choisis les menus, tu indiques le nom et l\'âge de chacune, et tu paies pour toute la table. <b>Une fois la table confirmée, elle n\'est plus remboursable.</b></p>');
+    h = h.replace(re2, '');
+    return h;
   };
 })();
