@@ -7,6 +7,7 @@
     { k: 'ag', txt: true, nom: 'l\'âge' },
     { k: 'vi', txt: true, nom: 'la ville' },
     { k: 'wa', txt: true, nom: 'le WhatsApp' },
+    { k: 'me', txt: true, nom: 'le métier ou les études' },
     { k: 'pf', nom: 'la photo 1' },
     { k: 'p2', nom: 'la photo 2' },
     { k: 'p3', nom: 'la photo 3' },
@@ -29,7 +30,7 @@
   function missing(k) {
     var e = el(k); if (!e) return false;
     var f = state.form || {};
-    if (k === 'pn' || k === 'ag' || k === 'vi' || k === 'wa') {
+    if (k === 'pn' || k === 'ag' || k === 'vi' || k === 'wa' || k === 'me') {
       var v = String(e.value == null ? '' : e.value).trim();
       return !v || (k === 'ag' && !parseInt(v, 10));
     }
