@@ -1,6 +1,7 @@
 /* Cotable : l'appli est reservee aux FEMMES. Partout ou le texte dit "fille(s)", on affiche "femme(s)". */
 (function () {
   function fix(t) {
+    t = t.replace(/Les droits que la loi marocaine te garantit comme consommatrice \(loi n° 31-08\) restent applicables\./, 'Les droits que la loi te garantit comme consommatrice (loi n° 31-08) restent applicables.');
     return t.replace(/\bfilles\b/g, 'femmes').replace(/\bFilles\b/g, 'Femmes')
             .replace(/\bfille\b/g, 'femme').replace(/\bFille\b/g, 'Femme');
   }
@@ -18,6 +19,9 @@
       for (var j = 0; j < ps.length; j++) {
         if (/^\s*Une table peut accueillir/.test(ps[j].textContent || '')) ps[j].parentNode.removeChild(ps[j]);
       }
+      /* pied de page : plus aucune mention de societe, de lieu ni d'email */
+      var ft = app.querySelectorAll('.foot');
+      for (var q = 0; q < ft.length; q++) ft[q].style.display = 'none';
       var els = app.querySelectorAll('[placeholder],[aria-label],[title]');
       for (var i = 0; i < els.length; i++) {
         ['placeholder', 'aria-label', 'title'].forEach(function (a) {
@@ -55,7 +59,6 @@
       var f = {}; for (var k in g[0]) f[k] = g[0][k]; f.status = 'ferme'; return f;
     });
   }
-
   var oldRender = render;
   render = function () {
     try {
