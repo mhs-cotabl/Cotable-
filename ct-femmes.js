@@ -13,6 +13,11 @@
         var v = t.nodeValue, f = fix(v);
         if (f !== v) t.nodeValue = f;
       });
+      /* ancien paragraphe "jusqu'a quatre femmes" : on le retire */
+      var ps = app.querySelectorAll('p');
+      for (var j = 0; j < ps.length; j++) {
+        if (/^\s*Une table peut accueillir/.test(ps[j].textContent || '')) ps[j].parentNode.removeChild(ps[j]);
+      }
       var els = app.querySelectorAll('[placeholder],[aria-label],[title]');
       for (var i = 0; i < els.length; i++) {
         ['placeholder', 'aria-label', 'title'].forEach(function (a) {
