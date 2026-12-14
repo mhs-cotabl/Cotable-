@@ -36,7 +36,28 @@
     };
   } catch (x) {}
 
+  /* Plusieurs tables le meme jour : on montre une table libre (celle ou une femme attend, sinon une vide) */
+  var allS = null, lastOut = null;
+  function tk(x) { return (state.taken && state.taken[x.id]) || 0; }
+  function pickTables(list) {
+    var by = {}, order = [];
+    list.forEach(function (x) { if (!by[x.date]) { by[x.date] = []; order.push(x.date); } by[x.date].push(x); });
+    return order.map(function (d) {
+      var g = by[d], c = g.filter(function (x) { return tk(x) < 2; });
+      var one = c.filter(function (x) { return tk(x) === 1; })[0];
+      if (one) return one;
+      if (c.length) return c[0];
+      var f = {}; for (var k in g[0]) f[k] = g[0][k]; f.status = 'ferme'; return f;
+    });
+  }
+
   var oldRender = render;
-  render = function () { oldRender.apply(this, arguments); walk(); };
+  render = function () {
+    try {
+      if (state.soirees && state.soirees !== lastOut) allS = state.soirees;
+      if (allS && state.soirees && state.screen === 'rest') { lastOut = pickTables(allS); state.soirees = lastOut; }
+    } catch (x) {}
+    oldRender.apply(this, arguments); walk();
+  };
   walk();
 })();
