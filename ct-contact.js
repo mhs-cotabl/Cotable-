@@ -11,15 +11,34 @@
   };
 })();
 
-/* Numero WhatsApp : 10 chiffres, commence par 0 */
+/* Formulaire de profil : caracteres speciaux refuses (protection) */
 (function () {
+  var NAME = /[^\p{L}\p{M}' \-.]/gu;          /* prenom, ville, metier : lettres, espace, apostrophe, tiret, point */
+  var BIO = /[<>{}\[\]`\\$;|^~=]/g;   /* bio : signes dangereux retires */
+  var SEXY = /[\u{1F346}\u{1F351}\u{1F34C}\u{1F352}\u{1F4A6}\u{1F51E}\u{1F445}\u{1F608}\u{1F47F}\u{1F48B}\u{1F975}\u{1F924}\u{1F36D}\u{1F32D}\u{1F595}\u{1F459}\u{1F4A5}]/gu;   /* bio : emojis a caractere sexuel retires */
+  function clean(id, v) {
+    if (id === 'wa') return v.replace(/\D/g, '').slice(0, 10);
+    if (id === 'ag') return v.replace(/\D/g, '').slice(0, 2);
+    if (id === 'pn' || id === 'vi' || id === 'me') return v.replace(NAME, '').slice(0, 60);
+    if (id === 'bio') return v.replace(BIO, '').replace(SEXY, '');
+    return v;
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && /^(pn|vi|me|wa|ag|bio)$/.test(t.id || '')) {
+      var v = clean(t.id, String(t.value));
+      if (v !== t.value) t.value = v;
+    }
+  }, true);
   var oldSave = saveProfile;
   saveProfile = function () {
     try {
       captureForm();
-      var w = String((state.form && state.form.wa) || '').replace(/[\s.\-()]/g, '');
+      var f = state.form || {};
+      ['pn', 'vi', 'me', 'bio', 'ag', 'wa'].forEach(function (id) { if (typeof f[id] === 'string') f[id] = clean(id, f[id]); });
+      var w = String(f.wa || '').trim();
       if (w && !/^0\d{9}$/.test(w)) {
-        state.msg = 'Entre un numéro WhatsApp valide : 10 chiffres, qui commence par 0 (exemple : 0612345678).';
+        state.msg = 'Entre un numéro WhatsApp valide : 10 chiffres, sans espace ni caractère spécial, qui commence par 0 (exemple : 0612345678).';
         render(); return;
       }
     } catch (x) {}
