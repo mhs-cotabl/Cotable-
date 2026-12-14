@@ -22,6 +22,20 @@
       }
     } catch (x) {}
   }
+
+  /* Une table = toujours deux femmes : "1 place prise, il en reste 1 sur 2" */
+  try {
+    var oldSeats = seatsLine;
+    seatsLine = function (s) {
+      var c = {}; for (var k in s) c[k] = s[k]; c.places = 2;
+      return oldSeats(c);
+    };
+    var oldHour = viewHour;
+    viewHour = function () {
+      return oldHour().replace(/\d+ places maximum\./, '2 places : une table réunit deux femmes.');
+    };
+  } catch (x) {}
+
   var oldRender = render;
   render = function () { oldRender.apply(this, arguments); walk(); };
   walk();
