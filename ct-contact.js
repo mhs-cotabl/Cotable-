@@ -10,3 +10,19 @@
     return i < 0 ? h : h.slice(0, i) + line + h.slice(i);
   };
 })();
+
+/* Numero WhatsApp : 10 chiffres, commence par 0 */
+(function () {
+  var oldSave = saveProfile;
+  saveProfile = function () {
+    try {
+      captureForm();
+      var w = String((state.form && state.form.wa) || '').replace(/[\s.\-()]/g, '');
+      if (w && !/^0\d{9}$/.test(w)) {
+        state.msg = 'Entre un numéro WhatsApp valide : 10 chiffres, qui commence par 0 (exemple : 0612345678).';
+        render(); return;
+      }
+    } catch (x) {}
+    return oldSave.apply(this, arguments);
+  };
+})();
