@@ -30,12 +30,23 @@
       if (v !== t.value) t.value = v;
     }
   }, true);
+  var BAD = ["pute","putain","salope","connard","connasse","encule","enculer","baiser","baise","bite","chatte","couille","nique","niquer","sexe","sexy","sex","escort","escorte","nude","nudes","porn","porno","fuck","fucking","bitch","slut","whore","pussy","dick","cock","horny","tits","boobs","asshole","bastard","zebi","zebbi","zeb","9a7ba","qahba","kahba","gahba","zamel","zaml","nik","nayek","tezmer","khanzir"];
+  function norm(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[@4]/g, 'a').replace(/[3]/g, 'e').replace(/[1!|]/g, 'i').replace(/[0]/g, 'o').replace(/[$5]/g, 's'); }
+  function hasBad(t) {
+    var w = norm(t).split(/[^a-z0-9]+/);
+    for (var i = 0; i < w.length; i++) { if (w[i] && BAD.indexOf(w[i]) > -1) return true; }
+    return false;
+  }
   var oldSave = saveProfile;
   saveProfile = function () {
     try {
       captureForm();
       var f = state.form || {};
       ['pn', 'vi', 'me', 'bio', 'ag', 'wa'].forEach(function (id) { if (typeof f[id] === 'string') f[id] = clean(id, f[id]); });
+      if (hasBad([f.pn, f.me, f.vi, f.bio].join(' '))) {
+        state.msg = 'Ton profil contient un mot interdit. Cotable est un espace respectueux : retire ce mot pour continuer.';
+        render(); return;
+      }
       var w = String(f.wa || '').trim();
       if (w && !/^0\d{9}$/.test(w)) {
         state.msg = 'Entre un numéro WhatsApp valide : 10 chiffres, sans espace ni caractère spécial, qui commence par 0 (exemple : 0612345678).';
