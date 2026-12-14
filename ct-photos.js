@@ -40,6 +40,7 @@
     return '<div style="margin:6px 0 16px;padding:16px;border-radius:18px;background:#2B1356;border:2px solid #FF2E93">' +
       '<b style="color:#FF2E93;font-size:18px">Tes 3 photos de profil</b>' +
       '<p class="muted" style="margin:6px 0 12px">Les autres filles verront ces photos quand elles choisiront avec qui partager une table. La photo 1 est ta photo principale. Les 3 photos sont obligatoires : visage visible, pas de photo de groupe.</p>' +
+      '<p style="margin:0 0 12px;font-size:14px">Mets des photos réelles de toi, avec ton visage, en tenue correcte. <b style="color:#FF5C5C">Interdit : photos sans visage, photos intimes, sexuelles ou suggestives. Toute photo non conforme sera refusée.</b></p>' +
       pslot('pf', 1, f.photoData, f.photo_url) + pslot('p2', 2, f.p2Data, p.photo2_url) + pslot('p3', 3, f.p3Data, p.photo3_url) + '</div>';
   }
 
