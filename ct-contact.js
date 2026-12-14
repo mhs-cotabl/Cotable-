@@ -56,3 +56,14 @@
     return oldSave.apply(this, arguments);
   };
 })();
+
+/* Page "choisir la formule" : le cadre rouge "Conditions d'annulation et de paiement" est retire (il reste sur la page de paiement) */
+(function () {
+  var oldMenu = viewMenu;
+  viewMenu = function () {
+    var keep = conditionsRed;
+    conditionsRed = function () { return ''; };
+    try { return oldMenu.apply(this, arguments); }
+    finally { conditionsRed = keep; }
+  };
+})();
