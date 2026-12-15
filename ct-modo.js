@@ -7,7 +7,7 @@
       var tok = state.session && state.session.access_token;
       if (!tok) return r;
       var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 12000);
-      return fetch(SB_URL + '/functions/v1/check-photo', {
+      return fetch(SB_URL + '/functions/v1/check-phot', {
         method: 'POST', signal: ctl.signal,
         headers: { 'Content-Type': 'application/json', apikey: SB_KEY, Authorization: 'Bearer ' + tok },
         body: JSON.stringify({ image: r.data })
