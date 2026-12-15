@@ -1,0 +1,115 @@
+/* Cotable : discussion entre les deux femmes d'une table confirmee (les deux ont paye) */
+(function () {
+  var ch = state.ch = { threads: null, at: 0, sid: '', who: '', msgs: [], err: '', busy: false };
+  var PINK = '#FF2E93', YEL = '#FFC83D', VIO = '#4A2A8A', GRN = '#3DDC84';
+
+  function rpc(n, b) {
+    return refreshIfNeeded().then(function () {
+      return authFetch('/rest/v1/rpc/' + n, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(b || {}) });
+    }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) throw new Error((j && j.message) || 'Erreur');
+        return j;
+      });
+    });
+  }
+  function hm(iso) {
+    try { return new Date(iso).toLocaleTimeString('fr-FR', { timeZone: 'Africa/Casablanca', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+  }
+  function friendly(e) {
+    var m = String((e && e.message) || e || '');
+    if (m.indexOf('trop de messages') >= 0) return 'Doucement : attends un instant avant d\'envoyer un autre message.';
+    if (m.indexOf('chat ferme') >= 0) return 'Cette discussion n\'est pas ouverte.';
+    return 'Un souci est survenu. Réessaie dans un instant.';
+  }
+
+  function loadThreads() {
+    ch.at = Date.now();
+    return rpc('chat_threads').then(function (t) { ch.threads = t || []; }).catch(function () { ch.threads = []; });
+  }
+
+  function bubbles() {
+    if (!ch.msgs.length) return '<p class="muted" style="text-align:center;margin:30px 0">Pas encore de message. Dis bonjour à ' + esc(ch.who) + ' !</p>';
+    return ch.msgs.map(function (m) {
+      return '<div style="display:flex;justify-content:' + (m.mine ? 'flex-end' : 'flex-start') + ';margin:0 0 8px"><div style="max-width:80%;padding:10px 14px;border-radius:18px;background:' + (m.mine ? PINK : '#2B1356') + ';color:#fff;word-wrap:break-word;overflow-wrap:anywhere"><span>' + esc(m.body) + '</span><span style="display:block;font-size:11px;opacity:.7;margin-top:2px;text-align:right">' + esc(hm(m.at)) + '</span></div></div>';
+    }).join('');
+  }
+  function paint(stick) {
+    var box = document.getElementById('chmsgs');
+    if (!box) return;
+    var near = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+    box.innerHTML = bubbles();
+    if (stick || near) box.scrollTop = box.scrollHeight;
+  }
+  function refresh(stick) {
+    if (state.screen !== 'chat' || !ch.sid) return Promise.resolve();
+    return rpc('chat_list', { p_soiree: ch.sid }).then(function (r) {
+      ch.who = (r && r.with) || ch.who; ch.msgs = (r && r.msgs) || []; ch.err = '';
+      paint(stick);
+    }).catch(function (e) { ch.err = friendly(e); var el = document.getElementById('cherr'); if (el) el.textContent = ch.err; });
+  }
+
+  function viewChat() {
+    var h = topBar() + '<div class="pad"><button class="back" data-act="ch-back">Retour</button>';
+    h += '<h2 style="font-size:26px;color:' + YEL + ';margin:8px 0 4px">Discussion avec ' + esc(ch.who) + '</h2>';
+    h += '<p class="muted" style="margin:0 0 10px;font-size:13px">Sois respectueuse. Pas de coordonnées bancaires, pas de propos injurieux ou déplacés. Les conversations peuvent être relues en cas de signalement.</p>';
+    h += '<div id="chmsgs" style="height:48vh;overflow-y:auto;padding:12px;border-radius:18px;background:#1F0E45;border:2px solid ' + VIO + '">' + bubbles() + '</div>';
+    h += '<p id="cherr" style="color:#FF8A8A;margin:6px 0 0;min-height:18px;font-size:14px">' + esc(ch.err) + '</p>';
+    h += '<div style="display:flex;gap:8px;margin-top:6px"><input id="chin" maxlength="500" autocomplete="off" placeholder="Ton message" style="flex:1;min-width:0;padding:14px;border-radius:14px;border:0;font-size:16px;box-sizing:border-box"><button data-act="ch-send" style="min-width:84px;border:0;border-radius:14px;background:' + PINK + ';color:#fff;font-weight:800;font-size:16px">Envoyer</button></div>';
+    return h + '</div>';
+  }
+
+  var oldProfile = viewProfile;
+  viewProfile = function () {
+    if (state.screen === 'chat') return viewChat();
+    var h = oldProfile.apply(this, arguments);
+    if (state.screen !== 'inbox' || typeof h !== 'string') return h;
+    if (ch.threads === null || Date.now() - ch.at > 20000) {
+      loadThreads().then(function () { if (state.screen === 'inbox') render(); });
+    }
+    if (!ch.threads || !ch.threads.length) return h;
+    var sec = '<h3 style="font-size:20px;margin:6px 0 8px">Discussions</h3>';
+    ch.threads.forEach(function (t) {
+      sec += '<div class="card" style="cursor:default;border-color:' + GRN + '"><b>Table confirmée avec ' + esc(t.with.prenom) + '</b><p class="muted" style="margin:2px 0 0">' + esc(fmtDate(t.date)) + ' · ' + esc(t.resto) + '</p>' +
+        '<button data-act="ch-open" data-sid="' + esc(t.soiree_id) + '" data-w="' + esc(t.with.prenom) + '" style="width:100%;min-height:50px;margin-top:10px;border:0;border-radius:14px;background:' + GRN + ';color:#1B0B3A;font-weight:800;font-size:16px">💬 Discuter avec ' + esc(t.with.prenom) + '</button></div>';
+    });
+    var k = h.indexOf('Invitations et matchs</h2>');
+    if (k < 0) return h;
+    k += 'Invitations et matchs</h2>'.length;
+    return h.slice(0, k) + sec + h.slice(k);
+  };
+
+  function send() {
+    var inp = document.getElementById('chin');
+    if (!inp || ch.busy) return;
+    var v = inp.value.trim();
+    if (!v) return;
+    ch.busy = true;
+    rpc('chat_send', { p_soiree: ch.sid, p_body: v }).then(function () {
+      ch.busy = false; inp.value = ''; return refresh(true);
+    }).catch(function (e) { ch.busy = false; var el = document.getElementById('cherr'); if (el) el.textContent = friendly(e); });
+  }
+
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act');
+    if (act === 'ch-open') {
+      ch.sid = el.getAttribute('data-sid'); ch.who = el.getAttribute('data-w') || ''; ch.msgs = []; ch.err = '';
+      state.screen = 'chat'; render();
+      refresh(true);
+    } else if (act === 'ch-back') {
+      state.screen = 'inbox'; ch.at = 0; render();
+    } else if (act === 'ch-send') {
+      send();
+    } else return;
+    e.stopImmediatePropagation(); e.preventDefault();
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' && e.target && e.target.id === 'chin') { e.preventDefault(); send(); }
+  }, true);
+
+  setInterval(function () { if (state.screen === 'chat') refresh(false); }, 5000);
+})();
