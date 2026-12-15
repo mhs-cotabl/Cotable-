@@ -169,8 +169,7 @@
     h += '<button data-act="mt-refresh" style="width:100%;min-height:48px;margin:14px 0 0;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Actualiser</button>';
     return h + '</div>';
   }
-
-  function viewDetail() {
+    function viewDetail() {
     var p = mt.detail, ph = p.photos || [], i = Math.min(mt.ph, Math.max(0, ph.length - 1));
     var h = head('mt-close');
     h += '<div style="border-radius:22px;overflow:hidden;border:3px solid ' + PINK + '">' + (ph[i] ? '<img src="' + esc(ph[i]) + '" alt="" style="width:100%;max-height:62vh;object-fit:cover;display:block">' : photoBox(p, '50vh')) + '</div>';
@@ -191,4 +190,126 @@
         var L = state.avis[p.id];
         if (!L) h += '<p class="muted" style="margin:8px 0 0">Chargement…</p>';
         else if (!L.length) h += '<p class="muted" style="margin:8px 0 0">Aucun avis à afficher.</p>';
-        else L.forEach(function (a) { h += '<div style="margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#24104A"><span style="color:' + YEL + '">' + stars(a.rating) + '</span>' + (a.comment ? '<p style="margin:4px 0 0">' + esc(a.comment) + '</p>' : '') + '
+        else L.forEach(function (a) { h += '<div style="margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#24104A"><span style="color:' + YEL + '">' + stars(a.rating) + '</span>' + (a.comment ? '<p style="margin:4px 0 0">' + esc(a.comment) + '</p>' : '') + '</div>'; });
+      }
+    } else h += '<p class="muted" style="margin:8px 0 0">Pas encore d\'avis.</p>';
+    if (mt.ctx === 'cand' && p.deja_match) h += takenBox(p) + '<div style="display:flex;justify-content:center;margin:10px 0 4px">' + btnRound('mt-pass', '✕', '#FF8A8A') + '</div>';
+    else if (mt.ctx === 'cand') h += '<div style="display:flex;justify-content:center;gap:40px;margin:20px 0 4px">' + btnRound('mt-pass', '✕', '#FF8A8A') + btnRound('mt-like', '♥', GRN) + '</div>';
+    if (mt.ctx === 'inbox') h += '<div style="display:flex;gap:10px;margin:20px 0 4px"><button data-act="mt-no" data-i="' + mt.di + '" style="flex:1;min-height:54px;border:2px solid #FF8A8A;border-radius:16px;background:transparent;color:#FF8A8A;font-weight:800;font-size:16px">Refuser</button><button data-act="mt-yes" data-i="' + mt.di + '" style="flex:1;min-height:54px;border:0;border-radius:16px;background:' + GRN + ';color:#1B0B3A;font-weight:800;font-size:16px">Accepter</button></div>';
+    return h + '</div>';
+  }
+
+  function viewInbox() {
+    if (mt.detail) return viewDetail();
+    var h = head('mt-ibback') + '<h2 style="font-size:28px;color:' + YEL + ';margin:8px 0 12px">Invitations et matchs</h2>';
+    if (mt.msg) h += '<div style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14381F;border:2px solid ' + GRN + '">' + esc(mt.msg) + '</div>';
+    h += '<h3 style="font-size:20px;margin:6px 0 8px">Mes matchs</h3>';
+    if (!mt.matches.length) h += '<p class="muted">Pas encore de match.</p>';
+    mt.matches.forEach(function (m, i) {
+      h += '<div class="card" style="cursor:default;border-color:' + GRN + '"><div style="display:flex;gap:12px;align-items:center">' + avatar(m.with.photo, m.with.prenom, 56) + '<div><b>Match avec ' + esc(m.with.prenom) + '</b><p class="muted" style="margin:2px 0 0">' + esc(fmtDate(m.date)) + ' · ' + esc(m.resto) + '</p></div></div>';
+      h += m.paid ? '<p style="margin:10px 0 0;color:' + GRN + ';font-weight:700">Ta réservation est enregistrée.</p><button data-act="mine" style="width:100%;min-height:48px;margin-top:8px;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Voir mes réservations</button>'
+        : '<button data-act="mt-go" data-i="' + i + '" style="width:100%;min-height:52px;margin-top:10px;border:0;border-radius:16px;background:' + PINK + ';color:#fff;font-weight:800;font-size:16px">Choisir ma formule et payer ma part</button>';
+      h += '</div>';
+    });
+    h += '<h3 style="font-size:20px;margin:18px 0 8px">Invitations reçues</h3>';
+    if (!mt.inbox.length) h += '<p class="muted">Aucune invitation en attente.</p>';
+    mt.inbox.forEach(function (v, i) {
+      h += '<div class="card" style="cursor:default"><div style="display:flex;gap:12px;align-items:center">' + avatar(v.from.photos && v.from.photos[0], v.from.prenom, 56) + '<div><b>' + esc(v.from.prenom) + ', ' + esc(v.from.age) + ' ans</b><p class="muted" style="margin:2px 0 0">t\'invite : ' + esc(fmtDate(v.date)) + ' · ' + esc(v.resto) + '</p><p style="margin:2px 0 0;color:' + YEL + ';font-size:13px;font-weight:700">Il te reste ' + esc(left(v.expires_at)) + ' pour répondre</p></div></div>';
+      h += '<button data-act="mt-view" data-i="' + i + '" style="width:100%;min-height:46px;margin-top:10px;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Voir son profil</button>';
+      h += '<div style="display:flex;gap:10px;margin-top:8px"><button data-act="mt-no" data-i="' + i + '" style="flex:1;min-height:50px;border:2px solid #FF8A8A;border-radius:14px;background:transparent;color:#FF8A8A;font-weight:800;font-size:16px">Refuser</button><button data-act="mt-yes" data-i="' + i + '" style="flex:1;min-height:50px;border:0;border-radius:14px;background:' + GRN + ';color:#1B0B3A;font-weight:800;font-size:16px">Accepter</button></div></div>';
+    });
+    h += '<h3 style="font-size:20px;margin:18px 0 8px">Invitations envoyées</h3>';
+    if (!mt.sent.length) h += '<p class="muted">Aucune.</p>';
+    var LAB = { pending: 'En attente de réponse', accepted: 'Acceptée', declined: 'Refusée', expired: 'Expirée' };
+    mt.sent.forEach(function (v) {
+      h += '<div class="card" style="cursor:default"><b>' + esc(v.prenom) + '</b> <span class="muted">· ' + esc(fmtDate(v.date)) + ' · ' + esc(v.resto) + '</span><p style="margin:4px 0 0;font-weight:700;color:' + (v.status === 'accepted' ? GRN : (v.status === 'pending' ? YEL : '#CBB8F0')) + '">' + (LAB[v.status] || esc(v.status)) + (v.status === 'pending' ? ' · ' + esc(left(v.expires_at)) : '') + '</p></div>';
+    });
+    h += '<button data-act="mt-refresh" style="width:100%;min-height:48px;margin:14px 0 0;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Actualiser</button>';
+    return h + '</div>';
+  }
+
+  /* les ecrans inconnus de render() tombent sur viewProfile : on s'y branche */
+  var oldProfile = viewProfile;
+  viewProfile = function () {
+    if (state.screen === 'match') return viewMatch();
+    if (state.screen === 'inbox') return viewInbox();
+    return oldProfile.apply(this, arguments);
+  };
+
+  /* bandeau sur l'accueil */
+  var oldHome = viewHome;
+  viewHome = function () {
+    var h = oldHome.apply(this, arguments);
+    if (!state.session || !state.profile) return h;
+    if (!mt.ready) { loadInbox().then(function () { if (state.screen === 'home' && (mt.inbox.length || mt.matches.length)) render(); }); return h; }
+    if (!mt.inbox.length && !mt.matches.length) return h;
+    var open = mt.matches.filter(function (m) { return !m.paid; }).length;
+    var txt = mt.inbox.length ? (mt.inbox.length + ' invitation' + (mt.inbox.length > 1 ? 's' : '') + ' en attente') : (open ? open + ' match' + (open > 1 ? 's' : '') + ' à finaliser' : 'Mes matchs');
+    var b = '<button data-act="mt-inbox" style="display:block;width:calc(100% - 36px);margin:10px 18px 0;min-height:52px;border:2px solid ' + YEL + ';border-radius:16px;background:rgba(255,200,61,.14);color:' + YEL + ';font-weight:800;font-size:16px">💌 ' + esc(txt) + '</button>';
+    var k = h.indexOf('</div>');
+    return k < 0 ? b + h : h.slice(0, k + 6) + b + h.slice(k + 6);
+  };
+
+  /* ---------- clics ---------- */
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act'), i = +el.getAttribute('data-i');
+    var own = true;
+    if (act === 'gomenu') {
+      var s = state.soiree;
+      var ok = state.session && s && !(isActive(s) && !state.ag.t) && !(!isActive(s) && !state.slot) && state.ag.c && state.ag.r;
+      if (!ok) return; /* l'ancien code affiche le message */
+      enterMatch();
+    }
+    else if (act === 'mt-back') { state.screen = mt.back || 'hour'; state.msg = ''; render(); }
+    else if (act === 'mt-tab') { mt.tab = el.getAttribute('data-v'); mt.msg = ''; render(); }
+    else if (act === 'mt-open') { if (mt.swiped) { own = true; } else { var Q = queue(); if (Q[0]) { mt.detail = Q[0]; mt.ctx = 'cand'; mt.ph = 0; render(); } } }
+    else if (act === 'mt-close') { mt.detail = null; render(); }
+    else if (act === 'mt-ph') { mt.ph = i; render(); }
+    else if (act === 'mt-like') { var q1 = mt.detail && mt.ctx === 'cand' ? mt.detail : queue()[0]; if (q1) like(q1); }
+    else if (act === 'mt-pass') { var q2 = mt.detail && mt.ctx === 'cand' ? mt.detail : queue()[0]; if (q2) pass(q2); }
+    else if (act === 'mt-inbox') { mt.msg = ''; mt.detail = null; mt.back = state.screen === 'match' ? 'match' : 'home'; state.screen = 'inbox'; render(); loadInbox().then(function () { if (state.screen === 'inbox' && !mt.detail) render(); }); }
+    else if (act === 'mt-ibback') { mt.msg = ''; if (mt.back === 'match' && state.soiree) state.screen = 'match'; else state.screen = 'home'; render(); }
+    else if (act === 'mt-refresh') {
+      mt.msg = '';
+      (state.screen === 'match' ? loadLists() : loadInbox()).then(function () {
+        var m = state.screen === 'match' ? matchFor(mt.sid) : null;
+        if (m) goMenu(m); else render();
+      }).catch(function () { render(); });
+    }
+    else if (act === 'mt-view') { var v = mt.inbox[i]; if (v) { mt.detail = v.from; mt.ctx = 'inbox'; mt.di = i; mt.ph = 0; render(); } }
+    else if (act === 'mt-yes') { answer(i, true); }
+    else if (act === 'mt-no') { answer(i, false); }
+    else if (act === 'mt-go') { goMatch(i); }
+    else own = false;
+    if (own) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+
+  /* ---------- glisser avec le doigt ---------- */
+  var sx = 0, sy = 0, dx = 0, dragging = false, card = null;
+  document.addEventListener('touchstart', function (e) {
+    card = e.target.closest ? e.target.closest('#mtcard') : null;
+    if (!card || e.touches.length !== 1) { card = null; return; }
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; dx = 0; dragging = true; mt.swiped = false;
+  }, { passive: true });
+  document.addEventListener('touchmove', function (e) {
+    if (!dragging || !card) return;
+    dx = e.touches[0].clientX - sx;
+    var dy = e.touches[0].clientY - sy;
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+      mt.swiped = true;
+      card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 20) + 'deg)';
+      card.style.borderColor = dx > 0 ? GRN : '#FF8A8A';
+    }
+  }, { passive: true });
+  document.addEventListener('touchend', function () {
+    if (!dragging || !card) return;
+    dragging = false;
+    var c = queue()[0], moved = dx;
+    if (mt.swiped && c && Math.abs(moved) > 90) { if (moved > 0) like(c); else pass(c); }
+    else if (card) { card.style.transform = ''; card.style.borderColor = PINK; }
+    card = null;
+    setTimeout(function () { mt.swiped = false; }, 350);
+  }, { passive: true });
+})();
