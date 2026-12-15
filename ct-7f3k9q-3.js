@@ -157,6 +157,7 @@
     }).catch(function (x) { st.toast = 'Impossible : ' + x.message; keep(); });
   }, true);
 })();
+
 /* Ville de chaque restaurant : une case "Ville" dans la fiche */
 (function () {
   var oldView = viewResto;
@@ -277,6 +278,7 @@
     }
   }, true);
 })();
+
 /* Rubrique Inscriptions : verification des pieces d'identite et selfies */
 (function () {
   function sign(path) {
@@ -294,7 +296,7 @@
         return Promise.all([r.id_doc_path ? sign(r.id_doc_path) : '', r.selfie_path ? sign(r.selfie_path) : '']).then(function (u) { r.idUrl = u[0]; r.selfUrl = u[1]; return r; });
       }));
     }).then(function (rows) { st.verifs = rows; keep(); })
-      .catch(function () { st.verifs = []; st.toast = 'Impossible de charger les inscriptions.'; keep(); });
+      .catch(function () { st.verifs = []; st.toast = 'Impossible de charger les inscriptions (le SQL a-t-il été lancé ?).'; keep(); });
   }
   function img(url, label) {
     return '<div style="flex:1;min-width:0;text-align:center"><div class="muted" style="font-size:12px;margin-bottom:4px">' + label + '</div>' +
@@ -311,7 +313,8 @@
       var id = String(r.id);
       h += '<div class="card" style="cursor:default;margin-top:12px"><b style="font-size:18px">' + esc(r.prenom || '') + (r.age ? ', ' + esc(r.age) + ' ans' : '') + '</b>' +
         '<p class="muted" style="margin:2px 0 8px">' + esc(r.ville || '') + ' · ' + esc(r.email || '') + (r.submitted ? ' · ' + ago(r.submitted) : '') + '</p>' +
-        '<div style="display:flex;gap:8px">' + img(r.idUrl, 'Pièce d\'identité') + img(r.selfUrl, 'Selfie') + img(r.photo_url, 'Profil') + '</div>';
+        '<div style="display:flex;gap:8px">' + img(r.idUrl, 'Pièce d\'identité') + img(r.selfUrl, 'Selfie') + img(r.photo_url, 'Photo 1') + '</div>' +
+        '<div style="display:flex;gap:8px;margin-top:8px">' + img(r.photo2_url, 'Photo 2') + img(r.photo3_url, 'Photo 3') + '</div>';
       if (st.ask === 'vno' + id) {
         h += '<div style="margin-top:10px;padding:10px;border-radius:12px;background:#3A0F25"><b>Refuser : explique pourquoi (la fille le verra)</b>' +
           '<input id="vnote" placeholder="Ex : photo floue, refais le selfie" style="width:100%;margin-top:8px;padding:12px;border-radius:12px;border:0;font-size:16px;box-sizing:border-box">' +
