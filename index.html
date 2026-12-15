@@ -86,6 +86,26 @@ function ctNR(h) {
   if (typeof old !== 'function') return;
   window[n] = function () { return ctNR(old.apply(this, arguments)); };
 });
+
+/* Discussion entre les deux femmes d'une table confirmee : texte dans les conditions et dans "Comment ca marche" */
+function ctChatDoc(h) {
+  if (typeof h !== 'string') return h;
+  var a1 = "Les échanges en dehors de Cotable (WhatsApp, réseaux sociaux, rencontres) se font sous ta seule responsabilité.</p>";
+  var t1 = '<p style="margin:6px 0 0"><b>Discussion de la table.</b> Une fois la table confirmée (vous avez toutes les deux payé), Cotable ouvre dans l\'application une discussion écrite réservée à vous deux, pour vous organiser. Elle n\'est pas ouverte avant. Tu t\'engages à rester respectueuse : pas de propos injurieux, sexuels, discriminatoires ou menaçants, pas de coordonnées bancaires, pas de publicité. Les messages sont limités à 500 caractères. Cotable peut relire les messages en cas de signalement, de suspicion de fraude ou de demande des autorités, et suspendre ton accès à la discussion ou ton compte.</p>';
+  if (h.indexOf('Discussion de la table.') < 0) h = h.split(a1).join(a1 + t1);
+  var a2 = "L'autre fille de ta table voit ton prénom et ta photo.";
+  var t2 = " Les messages que tu écris dans la discussion de ta table sont enregistrés par Cotable : seule l'autre femme de ta table les voit, et Cotable peut les relire dans les cas prévus à l'article 10.";
+  if (h.indexOf('dans la discussion de ta table') < 0) h = h.split(a2).join(a2 + t2);
+  var a3 = "La table est confirmée lorsque vous avez toutes les deux payé. <b>Une fois";
+  var t3 = "La table est confirmée lorsque vous avez toutes les deux payé : vous pouvez alors discuter ensemble dans l'application, dans « Invitations et matchs », pour vous organiser. <b>Une fois";
+  if (h.indexOf('vous pouvez alors discuter ensemble') < 0) h = h.split(a3).join(t3);
+  return h;
+}
+['legalChecks', 'viewProfile', 'viewHour'].forEach(function (n) {
+  var old = window[n];
+  if (typeof old !== 'function') return;
+  window[n] = function () { return ctChatDoc(old.apply(this, arguments)); };
+});
 </script>
 </body>
 </html>
