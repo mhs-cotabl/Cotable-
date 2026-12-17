@@ -106,6 +106,21 @@ function ctChatDoc(h) {
   if (typeof old !== 'function') return;
   window[n] = function () { return ctChatDoc(old.apply(this, arguments)); };
 });
+
+/* Calendrier : plus aucune indication qu'une femme attend deja sur une date */
+(function () {
+  var old = window.viewRest;
+  if (typeof old !== 'function') return;
+  window.viewRest = function () {
+    var h = old.apply(this, arguments);
+    if (typeof h !== 'string') return h;
+    h = h.split('background:#FFC83D;color:#1B0B3A;cursor:pointer').join('background:#FF2E93;color:#FFFFFF;cursor:pointer');
+    h = h.split(', déjà du monde').join(', disponible');
+    h = h.replace(/<p style="margin:0 0 10px"><span class="pill"[^>]*>● Déjà du monde<\/span><\/p>/, '');
+    h = h.replace(/<span><span style="display:inline-block;width:12px;height:12px;border-radius:4px;background:#(?:FFC83D|3DDC84);vertical-align:-1px"><\/span> Déjà du monde<\/span>/, '');
+    return h;
+  };
+})();
 </script>
 </body>
 </html>
