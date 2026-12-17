@@ -121,6 +121,21 @@ function ctChatDoc(h) {
     return h;
   };
 })();
+
+/* Apres un match : plus de case "rejoindre cette table" ni de ligne "places prises" (la table est deja choisie) */
+(function () {
+  var old = window.viewTable;
+  if (typeof old !== 'function') return;
+  window.viewTable = function () {
+    var h = old.apply(this, arguments), sid = state.soiree ? String(state.soiree.id) : '', hit = false;
+    try { ((state.mt && state.mt.matches) || []).forEach(function (m) { if (String(m.soiree_id) === sid) hit = true; }); } catch (e) {}
+    if (!hit || typeof h !== 'string') return h;
+    state.ag.t = true;
+    h = h.replace(/<div style="margin:0 0 10px"><button data-act="agree" data-k="t"[\s\S]*?<\/button><\/div>/, '');
+    h = h.replace(/<div class="card" style="cursor:default;border-color:#3DDC84"><b>\d+ places? prises?<\/b>[\s\S]*?<\/div>/, '');
+    return h;
+  };
+})();
 </script>
 </body>
 </html>
