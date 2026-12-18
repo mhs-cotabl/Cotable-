@@ -2,6 +2,7 @@
 (function () {
   function fix(t) {
     t = t.replace(/Les droits que la loi marocaine te garantit comme consommatrice \(loi n° 31-08\) restent applicables\./, 'Les droits que la loi te garantit comme consommatrice (loi n° 31-08) restent applicables.');
+    t = t.replace(/\bAlcool \?/g, 'Boissons ?').replace(/\bAlcool : /g, 'Boissons : ');
     return t.replace(/\bfilles\b/g, 'femmes').replace(/\bFilles\b/g, 'Femmes')
             .replace(/\bfille\b/g, 'femme').replace(/\bFille\b/g, 'Femme');
   }
