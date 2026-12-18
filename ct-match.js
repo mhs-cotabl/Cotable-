@@ -26,7 +26,7 @@
   var CLOSED_MSG = 'Cette femme a choisi une autre table. Ce match est fermé.';
   var TWO_MSG = 'Tu as déjà accepté une autre invitation ce soir. La première que tu paies ferme l\'autre.';
   function dim(st) { return st === 'taken' || st === 'wait' || st === 'other' || st === 'closed'; }
-  var AHEAD_MSG = 'Tu es en attente. Une autre femme a déjà accepté avant toi : si elle ne paie pas, tu gardes ta chance.';
+  var AHEAD_MSG = 'Une autre femme a déjà accepté, mais elle n\'a pas encore payé. La première qui paie prend la table : tu peux choisir ton menu et payer maintenant.';
   function aheadBox() {
     return '<div style="margin:10px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,200,61,.12);border:2px solid ' + YEL + '"><b style="color:' + YEL + '">En attente</b><p style="margin:4px 0 0;font-size:14px">' + esc(AHEAD_MSG) + '</p></div>';
   }
@@ -114,7 +114,7 @@
     var two = ok && (mt.matches || []).some(function (x) { return String(x.date) === String(inv.date) && !dim(x.state) && !x.paid; });
     rpc('invite_answer', { p_id: inv.id, p_accept: ok }).then(function (r) {
       mt.busy = false; mt.detail = null;
-            mt.msg = ok ? 'C\'est un match avec ' + inv.from.prenom + ' ! Continue pour choisir ta formule et payer ta part.' + (two ? ' ' + TWO_MSG : '') : 'Invitation refusée.';
+      mt.msg = ok ? 'C\'est un match avec ' + inv.from.prenom + ' ! Continue pour choisir ta formule et payer ta part.' + (two ? ' ' + TWO_MSG : '') : 'Invitation refusée.';
       return loadInbox().then(render);
     }).catch(function (e) { mt.busy = false; mt.msg = friendly(e); loadInbox().then(render); });
   }
@@ -135,8 +135,7 @@
       });
     }).catch(function () { mt.msg = 'Impossible de charger la soirée. Réessaie.'; render(); });
   }
-
-  /* ---------- ecrans ---------- */
+    /* ---------- ecrans ---------- */
   function photoBox(c, h) {
     var u = (c.photos && c.photos[0]) || '';
     return u ? '<img src="' + esc(u) + '" alt="" style="width:100%;height:' + h + ';object-fit:cover;display:block;pointer-events:none">'
@@ -196,7 +195,7 @@
     h += '<h2 style="font-size:28px;margin:10px 0 2px">' + esc(p.prenom) + ' <span style="font-weight:500;font-size:22px">' + esc(p.age) + ' ans</span></h2>';
     h += '<p class="muted" style="margin:0 0 10px">' + [p.ville, p.metier].filter(Boolean).map(esc).join(' · ') + '</p>';
     var T = tagsOf(p);
-        if (T.length) { h += '<div style="margin:0 0 8px">'; T.forEach(function (t) { h += '<span class="pill" style="background:' + VIO + ';color:#fff;margin:0 6px 6px 0;font-weight:700">' + esc(t) + '</span>'; }); h += '</div>'; }
+    if (T.length) { h += '<div style="margin:0 0 8px">'; T.forEach(function (t) { h += '<span class="pill" style="background:' + VIO + ';color:#fff;margin:0 6px 6px 0;font-weight:700">' + esc(t) + '</span>'; }); h += '</div>'; }
     if (p.bio) h += '<p style="margin:8px 0 12px;font-style:italic">« ' + esc(p.bio) + ' »</p>';
     if (p.nb_avis > 0) {
       var open = !!state.openAvis[p.id];
@@ -213,8 +212,7 @@
     if (mt.ctx === 'inbox') h += '<div style="display:flex;gap:10px;margin:20px 0 4px"><button data-act="mt-no" data-i="' + mt.di + '" style="flex:1;min-height:54px;border:2px solid #FF8A8A;border-radius:16px;background:transparent;color:#FF8A8A;font-weight:800;font-size:16px">Refuser</button><button data-act="mt-yes" data-i="' + mt.di + '" style="flex:1;min-height:54px;border:0;border-radius:16px;background:' + GRN + ';color:#1B0B3A;font-weight:800;font-size:16px">Accepter</button></div>';
     return h + '</div>';
   }
-
-  function viewInbox() {
+    function viewInbox() {
     if (mt.detail) return viewDetail();
     var h = head('mt-ibback') + '<h2 style="font-size:28px;color:' + YEL + ';margin:8px 0 12px">Invitations et matchs</h2>';
     if (mt.msg) h += '<div style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14381F;border:2px solid ' + GRN + '">' + esc(mt.msg) + '</div>';
@@ -252,7 +250,7 @@
     if (!mt.sent.length) h += '<p class="muted">Aucune.</p>';
     var LAB = { pending: 'En attente de réponse', accepted: 'Acceptée', declined: 'Refusée', expired: 'Expirée' };
     mt.sent.forEach(function (v) {
-            h += '<div class="card" style="cursor:default"><b>' + esc(v.prenom) + '</b> <span class="muted">· ' + esc(fmtDate(v.date)) + ' · ' + esc(v.resto) + '</span><p style="margin:4px 0 0;font-weight:700;color:' + (v.status === 'accepted' ? GRN : (v.status === 'pending' ? YEL : '#CBB8F0')) + '">' + (LAB[v.status] || esc(v.status)) + (v.status === 'pending' ? ' · ' + esc(left(v.expires_at)) : '') + '</p></div>';
+      h += '<div class="card" style="cursor:default"><b>' + esc(v.prenom) + '</b> <span class="muted">· ' + esc(fmtDate(v.date)) + ' · ' + esc(v.resto) + '</span><p style="margin:4px 0 0;font-weight:700;color:' + (v.status === 'accepted' ? GRN : (v.status === 'pending' ? YEL : '#CBB8F0')) + '">' + (LAB[v.status] || esc(v.status)) + (v.status === 'pending' ? ' · ' + esc(left(v.expires_at)) : '') + '</p></div>';
     });
     h += '<button data-act="mt-refresh" style="width:100%;min-height:48px;margin:14px 0 0;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Actualiser</button>';
     return h + '</div>';
@@ -318,15 +316,15 @@
       if (!mt.ready) { mt.ready = 'loading'; loadInbox().then(function () { if (state.screen === 'soiree') render(); }); return h; }
       var me = null; (mt.matches || []).forEach(function (m) { if (String(m.soiree_id) === String(state.soiree.id) && m.ahead && !m.paid && (m.state || 'active') === 'active') me = m; });
       if (!me) return h;
+      var box = aheadBox().replace('margin:10px 0 0', 'margin:0 0 14px');
+      var re = /<p class="muted">Tu seras la première sur cette table\.<\/p>/;
+      if (re.test(h)) return h.replace(re, function () { return box; });
       var k = h.indexOf('<h3 style="font-size:22px;margin:8px 0 12px">');
-      if (k < 0) k = h.indexOf('Tu seras la première sur cette table');
       if (k < 0) return h;
-      if (h.charAt(k - 1) !== '>' && h.lastIndexOf('<p', k) >= 0) k = h.lastIndexOf('<p', k);
-      return h.slice(0, k) + aheadBox().replace('margin:10px 0 0', 'margin:0 0 14px') + h.slice(k);
+      return h.slice(0, k) + box + h.slice(k);
     };
   }
-
-  /* ---------- clics ---------- */
+    /* ---------- clics ---------- */
   document.addEventListener('click', function (e) {
     var el = e.target.closest ? e.target.closest('[data-act]') : null;
     if (!el) return;
@@ -389,4 +387,3 @@
     setTimeout(function () { mt.swiped = false; }, 350);
   }, { passive: true });
 })();
-      
