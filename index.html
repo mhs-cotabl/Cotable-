@@ -108,6 +108,9 @@ function ctChatDoc(h) {
   var a1 = "Les échanges en dehors de Cotable (WhatsApp, réseaux sociaux, rencontres) se font sous ta seule responsabilité.</p>";
   var t1 = '<p style="margin:6px 0 0"><b>Discussion de la table.</b> Une fois la table confirmée (vous avez toutes les deux payé), Cotable ouvre dans l\'application une discussion écrite réservée à vous deux, pour vous organiser. Elle n\'est pas ouverte avant. Tu t\'engages à rester respectueuse : pas de propos injurieux, sexuels, discriminatoires ou menaçants, pas de coordonnées bancaires, pas de publicité. Les messages sont limités à 500 caractères. Cotable peut relire les messages en cas de signalement, de suspicion de fraude ou de demande des autorités, et suspendre ton accès à la discussion ou ton compte.</p><p style="margin:6px 0 0"><b>Signalement.</b> Si un message ou un comportement te semble inapproprié, tu peux le signaler à Cotable depuis la discussion de la table. Cotable examine chaque signalement et peut relire les messages concernés. Un signalement n\'ouvre aucun droit à remboursement et ne modifie pas la confirmation de la table : les règles de paiement de l\'article 7 restent les mêmes. Un signalement abusif ou de mauvaise foi peut entraîner la suspension de la discussion ou du compte.</p>';
   if (h.indexOf('Discussion de la table.') < 0) h = h.split(a1).join(a1 + t1);
+  var f1 = "indiqués avant la validation.";
+  var f2 = " Les frais de service servent à la maintenance de l'application et à la gestion de ta réservation.";
+  if (h.indexOf("maintenance de l'application") < 0) h = h.split(f1).join(f1 + f2);
   var a2 = "L'autre fille de ta table voit ton prénom et ta photo.";
   var t2 = " Les messages que tu écris dans la discussion de ta table sont enregistrés par Cotable : seule l'autre femme de ta table les voit, et Cotable peut les relire dans les cas prévus à l'article 10.";
   if (h.indexOf('dans la discussion de ta table') < 0) h = h.split(a2).join(a2 + t2);
@@ -159,6 +162,16 @@ function ctChatDoc(h) {
     var h = old.apply(this, arguments);
     if (typeof h !== 'string') return h;
     return h.replace(/(<span>Choisis ta soirée restaurant<\/span>[\s\S]*?<\/button>)/, '$1<div style="display:flex;align-items:stretch;gap:5px;margin:0 0 10px;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center"><span style="flex:1;background:#FF2E93;color:#fff;border-radius:12px;padding:8px 4px">1 · Choisis un restaurant</span><span style="flex:1;background:#FFC83D;color:#1B0B3A;border-radius:12px;padding:8px 4px">2 · Invite une femme</span><span style="flex:1;background:#CBB8F0;color:#1B0B3A;border-radius:12px;padding:8px 4px">3 · Dînez ensemble</span></div>');
+  };
+})();
+/* Frais de service : petit "i" avec explication, sur la page des menus */
+(function () {
+  var old = window.viewMenu;
+  if (typeof old !== 'function') return;
+  window.viewMenu = function () {
+    var h = old.apply(this, arguments);
+    if (typeof h !== 'string') return h;
+    return h.replace(/<p class="muted" style="margin:0 0 16px">Frais de service : ([^<]*?) MAD par personne\.<\/p>/, '<details style="margin:0 0 16px"><summary class="muted" style="cursor:pointer;list-style:none">Frais de service : $1 MAD par personne <span aria-label="Plus d\'informations" style="display:inline-block;width:20px;height:20px;line-height:20px;text-align:center;border-radius:50%;border:1.5px solid #CBB8F0;font-size:13px;font-weight:700;margin-left:4px">i</span></summary><p class="muted" style="margin:8px 0 0;padding:10px 12px;border-radius:12px;background:#2B1356;color:#FFFFFF">$1 MAD de frais de service : ils servent à la maintenance de l\'application et à la gestion de ta réservation.</p></details>');
   };
 })();
 </script>
