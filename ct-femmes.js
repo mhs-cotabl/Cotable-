@@ -2,6 +2,12 @@
 (function () {
   function fix(t) {
     t = t.replace(/Les droits que la loi marocaine te garantit comme consommatrice \(loi n° 31-08\) restent applicables\./, 'Les droits que la loi te garantit comme consommatrice (loi n° 31-08) restent applicables.');
+    /* delai de 2 heures pour payer apres un match + reinvitation jusqu'a 28 h avant la soiree */
+    var DEL = 'Vous avez toutes les deux 2 heures pour payer après le match (de minuit à 8 h, le délai est suspendu). Si l\'autre fille ne paie pas dans ce délai, le match est annulé : celle qui a déjà payé garde sa place et peut inviter une autre fille jusqu\'à 28 heures avant la soirée.';
+    t = t.replace(/Si l.autre (?:fille|femme) n.a pas payé 24 (?:heures|h) avant la soirée, la table n.est pas confirmée et tu es /, DEL + ' Si la table n\'est pas confirmée à ce moment-là, tu es ');
+    t = t.replace(/Si l.autre (?:fille|femme) n.a pas payé 24 heures avant la soirée, la table est annulée et tu es remboursée\./, DEL + ' Si la table n\'est pas confirmée à ce moment-là, elle est annulée et tu es remboursée.');
+    t = t.replace(/Si la table n.est pas confirmée 24 heures avant la soirée, elle est annulée et tu es remboursée de la totalité des sommes versées\./, DEL + ' Si la table n\'est pas confirmée 28 heures avant la soirée, elle est annulée et tu es remboursée de la totalité des sommes versées.');
+    t = t.replace(/(n.est pas confirmée) 24 heures avant la soirée/g, '$1 28 heures avant la soirée');
     t = t.replace(/\bAlcool \?/g, 'Boissons ?').replace(/\bAlcool : /g, 'Boissons : ');
     return t.replace(/\bfilles\b/g, 'femmes').replace(/\bFilles\b/g, 'Femmes')
             .replace(/\bfille\b/g, 'femme').replace(/\bFille\b/g, 'Femme');
