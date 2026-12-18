@@ -81,7 +81,7 @@ function ctRule(h) {
   h = h.replace("Tu choisis un restaurant, une soirée, un menu et le nombre de places.", "Tu choisis un restaurant, une date, une heure et un menu. Tu réserves ta place : la table réunit toujours deux filles.");
   var p6 = "Une table est confirmée seulement lorsque les deux filles de cette table ont payé leur part. Tant que ce n'est pas le cas, ta place est réservée mais la table n'est pas confirmée. Si la table n'est pas confirmée 24 heures avant la soirée, elle est annulée et tu es remboursée de la totalité des sommes versées.";
   var p7 = "Une fois la table confirmée, c'est-à-dire lorsque vous avez toutes les deux payé, ta réservation n'est plus remboursable, y compris en cas d'annulation de ta part ou d'absence. Cette règle t'est rappelée avant le paiement. Si la soirée est annulée par Cotable, ou si la table n'est pas confirmée 24 heures avant la soirée, tu es remboursée de la totalité des sommes versées, au plus tard dans les 15 jours, sur la carte utilisée pour le paiement. Les droits que la loi te garantit comme consommatrice (loi n° 31-08) restent applicables.";
-  h = h.replace(/(<b>6\. )[^<]*(<\/b><\/p>\s*<p style="margin:0">)[\s\S]*?(<\/p>)/, function (m, a, b, c) { return a + 'Confirmation de la table' + b + p6 + c; });
+    h = h.replace(/(<b>6\. )[^<]*(<\/b><\/p>\s*<p style="margin:0">)[\s\S]*?(<\/p>)/, function (m, a, b, c) { return a + 'Confirmation de la table' + b + p6 + c; });
   h = h.replace(/(<b>7\. [^<]*<\/b><\/p>\s*<p style="margin:0">)[\s\S]*?(<\/p>)/, function (m, a, c) { return a + p7 + c; });
   return h;
 }
@@ -149,6 +149,16 @@ function ctChatDoc(h) {
     h = h.replace(/<div style="margin:0 0 10px"><button data-act="agree" data-k="t"[\s\S]*?<\/button><\/div>/, '');
     h = h.replace(/<div class="card" style="cursor:default;border-color:#3DDC84"><b>\d+ places? prises?<\/b>[\s\S]*?<\/div>/, '');
     return h;
+  };
+})();
+/* Accueil : une ligne simple, non cliquable, sous le bouton principal */
+(function () {
+  var old = window.viewHome;
+  if (typeof old !== 'function') return;
+  window.viewHome = function () {
+    var h = old.apply(this, arguments);
+    if (typeof h !== 'string') return h;
+    return h.replace(/(<span>Choisis ta soirée restaurant<\/span>[\s\S]*?<\/button>)/, '$1<div style="display:flex;align-items:stretch;gap:5px;margin:0 0 10px;font-size:12.5px;font-weight:700;line-height:1.2;text-align:center"><span style="flex:1;background:#FF2E93;color:#fff;border-radius:12px;padding:8px 4px">1 · Choisis un restaurant</span><span style="flex:1;background:#FFC83D;color:#1B0B3A;border-radius:12px;padding:8px 4px">2 · Invite une femme</span><span style="flex:1;background:#CBB8F0;color:#1B0B3A;border-radius:12px;padding:8px 4px">3 · Dînez ensemble</span></div>');
   };
 })();
 </script>
