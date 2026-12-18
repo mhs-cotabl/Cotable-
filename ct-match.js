@@ -1,6 +1,6 @@
 /* Cotable : etape 2 - profils a glisser, invitations, match, puis menu et paiement */
 (function () {
-  var mt = state.mt = { sid: '', tab: 'same', cands: null, others: null, inbox: [], sent: [], matches: [], loading: false, err: '', msg: '', detail: null, ctx: '', ph: 0, ready: false, swiped: false, back: '' };
+  var mt = state.mt = { sid: '', tab: 'same', cands: null, others: null, inbox: [], sent: [], ended: [], matches: [], loading: false, err: '', msg: '', detail: null, ctx: '', ph: 0, ready: false, swiped: false, back: '' };
   var PINK = '#FF2E93', YEL = '#FFC83D', VIO = '#4A2A8A', GRN = '#3DDC84';
 
   function rpc(n, b) {
@@ -22,6 +22,7 @@
     return lab + ' à ' + Number(p[0]) + 'h' + (p[1] === '00' ? '' : p[1]);
   }
   var TAKEN_MSG = 'Tu es un peu en retard : une autre femme vient de prendre cette place. Tu n\'as rien payé. La prochaine fois, réponds vite : les places partent vite.';
+  var LATE_MSG = 'Le délai de 2 heures pour payer est passé : ce match est terminé. Tu n\'as rien payé.';
   var OTHER_MSG = 'Tu as choisi une autre table pour ce soir.';
   var CLOSED_MSG = 'Cette femme a choisi une autre table. Ce match est fermé.';
   var TWO_MSG = 'Tu as déjà accepté une autre invitation ce soir. La première que tu paies ferme l\'autre.';
@@ -32,12 +33,13 @@
   }
   function friendly(e) {
     var m = String((e && e.message) || e || '');
-    if (m.indexOf('pour inviter') >= 0) return 'Trop tard pour inviter : une invitation doit partir au moins 26 h avant la soirée, pour laisser le temps de répondre et de payer.';
+    if (m.indexOf('pour inviter') >= 0) return 'Trop tard pour inviter : une invitation doit partir au moins 28 h avant la soirée, pour laisser le temps de répondre et de payer.';
     if (m.indexOf('trop tard') >= 0) return 'Trop tard : on ne peut plus rejoindre une table moins de 20 h avant l\'arrivée.';
     if (m.indexOf('non validee') >= 0) return 'Ton inscription est en cours de vérification. Tu pourras glisser les profils dès qu\'elle sera validée.';
     if (m.indexOf('ne cherche plus') >= 0) return 'Cette fille ne cherche plus de table pour cette soirée.';
     if (m.indexOf('table prise') >= 0) return TAKEN_MSG;
     if (m.indexOf('deja prise') >= 0) return OTHER_MSG;
+    if (m.indexOf('delai depasse') >= 0) return LATE_MSG;
     if (m.indexOf('expiree') >= 0) return 'Cette invitation a expiré.';
     if (m.indexOf('deja traitee') >= 0) return 'Cette invitation a déjà été traitée.';
     if (m.indexOf('connexion') >= 0) return 'Reconnecte-toi pour continuer.';
@@ -64,8 +66,8 @@
   /* ---------- chargement ---------- */
   function loadInbox() {
     if (!state.session || !state.profile) return Promise.resolve();
-    return Promise.all([rpc('invite_inbox'), rpc('my_matches'), rpc('invite_sent')]).then(function (a) {
-      mt.inbox = a[0] || []; mt.matches = a[1] || []; mt.sent = a[2] || []; mt.ready = true;
+    return Promise.all([rpc('invite_inbox'), rpc('my_matches'), rpc('invite_sent'), rpc('my_ended').catch(function () { return []; })]).then(function (a) {
+      mt.inbox = a[0] || []; mt.matches = a[1] || []; mt.sent = a[2] || []; mt.ended = a[3] || []; mt.ready = true;
     }).catch(function () {});
   }
   function loadLists() {
@@ -114,13 +116,13 @@
     var two = ok && (mt.matches || []).some(function (x) { return String(x.date) === String(inv.date) && !dim(x.state) && !x.paid; });
     rpc('invite_answer', { p_id: inv.id, p_accept: ok }).then(function (r) {
       mt.busy = false; mt.detail = null;
-      mt.msg = ok ? 'C\'est un match avec ' + inv.from.prenom + ' ! Continue pour choisir ta formule et payer ta part.' + (two ? ' ' + TWO_MSG : '') : 'Invitation refusée.';
+      mt.msg = ok ? 'C\'est un match avec ' + inv.from.prenom + ' ! Tu as 2 heures pour payer ta part' + (r && r.deadline ? ' (jusqu\'à ' + limitFr(r.deadline) + ')' : '') + ', toutes les deux : sinon le match est annulé.' + (two ? ' ' + TWO_MSG : '') : 'Invitation refusée.';
       return loadInbox().then(render);
     }).catch(function (e) { mt.busy = false; mt.msg = friendly(e); loadInbox().then(render); });
   }
-  function goMatch(i) {
-    var m = mt.matches[i]; if (!m) return;
-    if (dim(m.state)) { mt.msg = ''; render(); return; }
+  function goMatch(i, again) {
+    var m = again || mt.matches[i]; if (!m) return;
+    if (!again && dim(m.state)) { mt.msg = ''; render(); return; }
     var r = null; (state.restaurants || []).forEach(function (x) { if (String(x.id) === String(m.restaurant_id)) r = x; });
     if (!r) { mt.msg = 'Restaurant introuvable, réessaie dans un instant.'; render(); return; }
     state.rest = r; mt.msg = '';
@@ -131,6 +133,7 @@
         state.activity = act; state.taken = tk; state.soirees = [s];
         openSoiree(s);
         if (!isActive(s)) state.slot = (m.my_slot && m.with_slot) ? (m.my_slot < m.with_slot ? m.my_slot : m.with_slot) : (m.my_slot || m.with_slot || '');
+        if (again) { enterMatch(); return; }
         render();
       });
     }).catch(function () { mt.msg = 'Impossible de charger la soirée. Réessaie.'; render(); });
@@ -234,9 +237,21 @@
         h += '<button disabled style="width:100%;min-height:52px;margin-top:10px;border:2px solid #4A2A8A;border-radius:16px;background:#2B1356;color:#8F7BB8;font-weight:800;font-size:16px;cursor:not-allowed">En attente</button><p class="muted" style="margin:6px 0 0">Tu continues d\'abord avec ' + esc(first || 'la première femme qui a accepté') + '. Si elle ne paie pas, ' + esc(m.with.prenom) + ' garde sa chance : dès qu\'elle paie, ce bouton s\'ouvre.</p>';
       } else {
         if (m.ahead && !m.paid) h += aheadBox();
+        if (!m.paid && m.deadline) h += '<p style="margin:10px 0 0;font-size:14px;color:' + YEL + ';font-weight:700">Vous avez toutes les deux jusqu\'à ' + esc(limitFr(m.deadline)) + ' pour payer. Passé ce délai, le match est annulé.</p>';
         h += m.paid ? '<p style="margin:10px 0 0;color:' + GRN + ';font-weight:700">Ta réservation est enregistrée.</p><button data-act="mine" style="width:100%;min-height:48px;margin-top:8px;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Voir mes réservations</button>'
           : '<button data-act="mt-go" data-i="' + i + '" style="width:100%;min-height:52px;margin-top:10px;border:0;border-radius:16px;background:' + PINK + ';color:#fff;font-weight:800;font-size:16px">Choisir ma formule et payer ma part</button>';
       }
+      h += '</div>';
+    });
+    (mt.ended || []).forEach(function (g, gi) {
+      var box = null;
+      if (g.kept && g.refund) box = ['Remboursement', 'Aucune femme n\'a rejoint ta table à temps : tu es remboursée à 100 %.', '#FF8A8A'];
+      else if (g.kept && g.can_reinvite) box = [g.with.prenom + ' n\'a pas payé à temps', 'Tu as déjà payé : tu gardes ta place. Tu peux inviter une autre femme jusqu\'à ' + limitFr(g.limit) + '. Si personne ne rejoint ta table, tu seras remboursée à 100 %.', YEL];
+      else if (g.lost) box = ['Match annulé', 'Tu n\'as pas payé dans les 2 heures : le match avec ' + g.with.prenom + ' est annulé.', '#FF8A8A'];
+      else if (!g.kept) box = ['Match annulé', 'Ni l\'une ni l\'autre n\'avez payé dans les 2 heures : le match avec ' + g.with.prenom + ' est annulé.', '#FF8A8A'];
+      if (!box) return;
+      h += '<div class="card" style="cursor:default;border-color:' + box[2] + '"><b style="color:' + box[2] + '">' + esc(box[0]) + '</b><p class="muted" style="margin:2px 0 0">' + esc(fmtDate(g.date)) + ' · ' + esc(g.resto) + '</p><p style="margin:6px 0 0;font-size:14px">' + esc(box[1]) + '</p>';
+      if (g.kept && g.can_reinvite) h += '<button data-act="mt-reinvite" data-i="' + gi + '" style="width:100%;min-height:50px;margin-top:10px;border:0;border-radius:14px;background:' + PINK + ';color:#fff;font-weight:800;font-size:16px">Inviter une autre femme</button>';
       h += '</div>';
     });
     h += '<h3 style="font-size:20px;margin:18px 0 8px">Invitations reçues</h3>';
@@ -287,7 +302,7 @@
       try {
         if (String(url).indexOf('/rest/v1/reservations') >= 0 && p && p.then) {
           return p.then(function (r) {
-            if (r && r.status === 400 && r.clone) return r.clone().text().then(function (t) { mt.taken = t.indexOf('table prise') >= 0 ? 'taken' : (t.indexOf('deja prise') >= 0 ? 'other' : false); return r; }, function () { return r; });
+            if (r && r.status === 400 && r.clone) return r.clone().text().then(function (t) { mt.taken = t.indexOf('table prise') >= 0 ? 'taken' : (t.indexOf('deja prise') >= 0 ? 'other' : (t.indexOf('delai depasse') >= 0 ? 'late' : false)); return r; }, function () { return r; });
             return r;
           });
         }
@@ -300,7 +315,7 @@
     window.viewMenu = function () {
       var h = _vm.apply(this, arguments);
       if (typeof h === 'string' && mt.taken) {
-        h = h.replace(/Il n(?:'|&#39;|&#x27;)y a plus assez de places à cette table\. Recharge la page\./, esc(mt.taken === 'other' ? OTHER_MSG : TAKEN_MSG));
+        h = h.replace(/Il n(?:'|&#39;|&#x27;)y a plus assez de places à cette table\. Recharge la page\./, esc(mt.taken === 'other' ? OTHER_MSG : (mt.taken === 'late' ? LATE_MSG : TAKEN_MSG)));
       }
       return h;
     };
@@ -356,6 +371,7 @@
     else if (act === 'mt-yes') { answer(i, true); }
     else if (act === 'mt-no') { answer(i, false); }
     else if (act === 'mt-go') { goMatch(i); }
+    else if (act === 'mt-reinvite') { var g = (mt.ended || [])[i]; if (g) goMatch(0, { restaurant_id: g.restaurant_id, soiree_id: g.soiree_id }); }
     else own = false;
     if (own) { e.stopImmediatePropagation(); e.preventDefault(); }
   }, true);
