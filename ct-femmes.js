@@ -12,10 +12,40 @@
     return t.replace(/\bfilles\b/g, 'femmes').replace(/\bFilles\b/g, 'Femmes')
             .replace(/\bfille\b/g, 'femme').replace(/\bFille\b/g, 'Femme');
   }
+  /* Accueil : 1-2-3 au-dessus des photos, puis le bouton jaune, puis inscription / connexion tout en bas ; fleches bien visibles */
+  function homeFix(app) {
+    try {
+      if (state.screen !== 'home') return;
+      var btn = app.querySelector('[data-act="restos"]');
+      if (!btn || btn.getAttribute('data-ct') === '1') return;
+      btn.setAttribute('data-ct', '1');
+      var box = btn.parentNode, kids = Array.prototype.slice.call(box.children), past = null, authDiv = null, photos = null;
+      kids.forEach(function (k) {
+        if (k.tagName !== 'DIV') return;
+        if (/^\s*1\s*·\s*Choisis/.test(k.textContent || '')) past = k;
+        else if (k.querySelector('[data-act="signup"]')) authDiv = k;
+        else if (!photos && (k.querySelector('img') || k.querySelector('[data-act="gal"]'))) photos = k;
+      });
+      var first = box.firstChild;
+      if (past) box.insertBefore(past, first);
+      if (photos) box.insertBefore(photos, past ? past.nextSibling : first);
+      box.insertBefore(btn, photos ? photos.nextSibling : (past ? past.nextSibling : first));
+      if (authDiv) { box.insertBefore(authDiv, btn.nextSibling); authDiv.style.margin = '4px 0 16px'; }
+      var spans = btn.querySelectorAll('span'), ar = spans[spans.length - 1];
+      if (ar && /›/.test(ar.textContent)) {
+        ar.style.cssText = 'display:flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;background:#1B0B3A;color:#FFC83D;font-size:28px;line-height:1;padding-bottom:3px';
+      }
+      btn.style.boxShadow = '0 6px 0 #B8860B, 0 8px 18px rgba(0,0,0,.35)';
+      btn.style.marginBottom = '14px';
+      var ab = box.querySelectorAll('[data-act="signup"],[data-act="login"]');
+      for (var i = 0; i < ab.length; i++) { if (!/›\s*$/.test(ab[i].textContent)) ab[i].textContent = ab[i].textContent + '\u00a0›'; ab[i].style.fontSize = '15px'; ab[i].style.padding = '0 6px'; }
+    } catch (x) {}
+  }
   function walk() {
     try {
       var app = document.getElementById('app'); if (!app) return;
-      var w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, null), n, list = [];
+      homeFix(app);
+            var w = document.createTreeWalker(app, NodeFilter.SHOW_TEXT, null), n, list = [];
       while ((n = w.nextNode())) list.push(n);
       list.forEach(function (t) {
         var v = t.nodeValue, f = fix(v);
