@@ -22,6 +22,10 @@
     return lab + ' à ' + Number(p[0]) + 'h' + (p[1] === '00' ? '' : p[1]);
   }
   var TAKEN_MSG = 'Tu es un peu en retard : une autre femme vient de prendre cette place. Tu n\'as rien payé. La prochaine fois, réponds vite : les places partent vite.';
+  var AHEAD_MSG = 'Tu es en attente. Une autre femme a déjà accepté avant toi : si elle ne paie pas, tu gardes ta chance.';
+  function aheadBox() {
+    return '<div style="margin:10px 0 0;padding:12px 14px;border-radius:14px;background:rgba(255,200,61,.12);border:2px solid ' + YEL + '"><b style="color:' + YEL + '">En attente</b><p style="margin:4px 0 0;font-size:14px">' + esc(AHEAD_MSG) + '</p></div>';
+  }
   function friendly(e) {
     var m = String((e && e.message) || e || '');
     if (m.indexOf('pour inviter') >= 0) return 'Trop tard pour inviter : une invitation doit partir au moins 26 h avant la soirée, pour laisser le temps de répondre et de payer.';
@@ -49,7 +53,7 @@
   }
   function queue() {
     var L = (mt.tab === 'same' ? mt.cands : mt.others) || [];
-    return L.filter(function (c) { return !isPassed(c); });
+    return L.filter(function (c) { return !isPassed(c) && !c.deja_match; });
   }
 
   /* ---------- chargement ---------- */
@@ -62,7 +66,8 @@
   function loadLists() {
     var sid = mt.sid;
     return Promise.all([rpc('seek_candidates', { p_soiree: sid }), rpc('seek_others', { p_soiree: sid }), loadInbox()]).then(function (a) {
-      mt.cands = a[0] || []; mt.others = a[1] || [];
+      var drop = function (L) { return (L || []).filter(function (c) { return !c.deja_match; }); };
+      mt.cands = drop(a[0]); mt.others = drop(a[1]);
     });
   }
   function matchFor(sid) { var r = null; (mt.matches || []).forEach(function (m) { if (String(m.soiree_id) === String(sid)) r = m; }); return r; }
@@ -109,9 +114,9 @@
   }
   function goMatch(i) {
     var m = mt.matches[i]; if (!m) return;
-    if (m.state === 'taken' || m.state === 'wait') { mt.msg = ''; render(); return; }
+        if (m.state === 'taken' || m.state === 'wait') { mt.msg = ''; render(); return; }
     var r = null; (state.restaurants || []).forEach(function (x) { if (String(x.id) === String(m.restaurant_id)) r = x; });
-        if (!r) { mt.msg = 'Restaurant introuvable, réessaie dans un instant.'; render(); return; }
+    if (!r) { mt.msg = 'Restaurant introuvable, réessaie dans un instant.'; render(); return; }
     state.rest = r; mt.msg = '';
     q('soirees?select=id,date,arrival_time,places,status&id=eq.' + encodeURIComponent(m.soiree_id)).then(function (rows) {
       var s = rows[0]; if (!s) throw new Error('x');
@@ -154,7 +159,7 @@
     h += '<p class="muted" style="margin:0 0 12px">Glisse vers la droite (ou ♥) pour inviter, vers la gauche (ou ✕) pour passer. Tu ne paies que lorsqu\'une fille accepte ton invitation.</p>';
     h += inboxBtn();
     if (mt.msg) h += '<div style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#14381F;border:2px solid ' + GRN + '">' + esc(mt.msg) + '</div>';
-    var nS = (mt.cands || []).filter(function (c) { return !isPassed(c); }).length, nO = (mt.others || []).filter(function (c) { return !isPassed(c); }).length;
+    var nS = (mt.cands || []).filter(function (c) { return !isPassed(c) && !c.deja_match; }).length, nO = (mt.others || []).filter(function (c) { return !isPassed(c) && !c.deja_match; }).length;
     h += '<div style="margin:0 0 12px"><button data-act="mt-tab" data-v="same" aria-pressed="' + (mt.tab === 'same') + '" style="' + chipStyle(mt.tab === 'same') + '">Cette soirée (' + nS + ')</button><button data-act="mt-tab" data-v="others" aria-pressed="' + (mt.tab === 'others') + '" style="' + chipStyle(mt.tab === 'others') + '">Autres dates (' + nO + ')</button></div>';
     var Q = queue();
     if (!Q.length) {
@@ -186,8 +191,8 @@
     h += '<p class="muted" style="margin:0 0 10px">' + [p.ville, p.metier].filter(Boolean).map(esc).join(' · ') + '</p>';
     var T = tagsOf(p);
     if (T.length) { h += '<div style="margin:0 0 8px">'; T.forEach(function (t) { h += '<span class="pill" style="background:' + VIO + ';color:#fff;margin:0 6px 6px 0;font-weight:700">' + esc(t) + '</span>'; }); h += '</div>'; }
-        if (p.bio) h += '<p style="margin:8px 0 12px;font-style:italic">« ' + esc(p.bio) + ' »</p>';
-    if (p.nb_avis > 0) {
+    if (p.bio) h += '<p style="margin:8px 0 12px;font-style:italic">« ' + esc(p.bio) + ' »</p>';
+        if (p.nb_avis > 0) {
       var open = !!state.openAvis[p.id];
       h += '<button data-act="mateavis" data-id="' + esc(p.id) + '" aria-expanded="' + open + '" style="display:block;width:100%;text-align:left;margin:8px 0 0;min-height:44px;padding:8px 12px;border:2px solid ' + YEL + ';border-radius:14px;background:rgba(255,200,61,.12);color:' + YEL + ';font-weight:800;font-size:16px;font-family:inherit">★ ' + esc(String(p.note).replace('.', ',')) + ' <span style="font-weight:500;color:#fff">· ' + esc(p.nb_avis) + ' avis</span> <span style="float:right">' + (open ? '▲ Masquer' : 'Voir les avis ▼') + '</span></button>';
       if (open) {
@@ -218,34 +223,8 @@
       } else if (st === 'taken') {
         h += '<div style="margin:10px 0 0;padding:12px 14px;border-radius:14px;background:#3A0F25;border:2px solid #FF8A8A"><b style="color:#FF8A8A">Table prise</b><p style="margin:4px 0 0;font-size:14px">Une autre femme a pris la table. Ce match est fermé.</p></div>';
       } else if (st === 'wait') {
-        h += '<button disabled style="width:100%;min-height:52px;margin-top:10px;border:2px solid #4A2A8A;border-radius:16px;background:#2B1356;color:#8F7BB8;font-weight:800;font-size:16px;cursor:not-allowed">En attente</button><p class="muted" style="margin:6px 0 0">Tu continues d\'abord avec ' + esc(first || 'la première femme qui a accepté') + '. Si elle ne paie pas, ' + esc(m.with.prenom) + ' garde sa chance : dès qu\'elle paie, ce bouton s\'ouvre.</p>';
-      } else {
-        h += m.paid ? '<p style="margin:10px 0 0;color:' + GRN + ';font-weight:700">Ta réservation est enregistrée.</p><button data-act="mine" style="width:100%;min-height:48px;margin-top:8px;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Voir mes réservations</button>'
-          : '<button data-act="mt-go" data-i="' + i + '" style="width:100%;min-height:52px;margin-top:10px;border:0;border-radius:16px;background:' + PINK + ';color:#fff;font-weight:800;font-size:16px">Choisir ma formule et payer ma part</button>';
-      }
-      h += '</div>';
-    });
-    h += '<h3 style="font-size:20px;margin:18px 0 8px">Invitations reçues</h3>';
-    if (!mt.inbox.length) h += '<p class="muted">Aucune invitation en attente.</p>';
-    mt.inbox.forEach(function (v, i) {
-      h += '<div class="card" style="cursor:default"><div style="display:flex;gap:12px;align-items:center">' + avatar(v.from.photos && v.from.photos[0], v.from.prenom, 56) + '<div><b>' + esc(v.from.prenom) + ', ' + esc(v.from.age) + ' ans</b><p class="muted" style="margin:2px 0 0">t\'invite : ' + esc(fmtDate(v.date)) + ' · ' + esc(v.resto) + '</p><p style="margin:2px 0 0;color:' + YEL + ';font-size:13px;font-weight:700">Il te reste ' + esc(left(v.expires_at)) + ' pour répondre</p></div></div>';
-      h += '<button data-act="mt-view" data-i="' + i + '" style="width:100%;min-height:46px;margin-top:10px;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Voir son profil</button>';
-      h += '<div style="display:flex;gap:10px;margin-top:8px"><button data-act="mt-no" data-i="' + i + '" style="flex:1;min-height:50px;border:2px solid #FF8A8A;border-radius:14px;background:transparent;color:#FF8A8A;font-weight:800;font-size:16px">Refuser</button><button data-act="mt-yes" data-i="' + i + '" style="flex:1;min-height:50px;border:0;border-radius:14px;background:' + GRN + ';color:#1B0B3A;font-weight:800;font-size:16px">Accepter</button></div></div>';
-    });
-    h += '<h3 style="font-size:20px;margin:18px 0 8px">Invitations envoyées</h3>';
-    if (!mt.sent.length) h += '<p class="muted">Aucune.</p>';
-    var LAB = { pending: 'En attente de réponse', accepted: 'Acceptée', declined: 'Refusée', expired: 'Expirée' };
-    mt.sent.forEach(function (v) {
-      h += '<div class="card" style="cursor:default"><b>' + esc(v.prenom) + '</b> <span class="muted">· ' + esc(fmtDate(v.date)) + ' · ' + esc(v.resto) + '</span><p style="margin:4px 0 0;font-weight:700;color:' + (v.status === 'accepted' ? GRN : (v.status === 'pending' ? YEL : '#CBB8F0')) + '">' + (LAB[v.status] || esc(v.status)) + (v.status === 'pending' ? ' · ' + esc(left(v.expires_at)) : '') + '</p></div>';
-          });
-    h += '<button data-act="mt-refresh" style="width:100%;min-height:48px;margin:14px 0 0;border:2px solid ' + VIO + ';border-radius:14px;background:transparent;color:' + YEL + ';font-weight:700;font-size:15px">Actualiser</button>';
-    return h + '</div>';
-  }
-
-  /* les ecrans inconnus de render() tombent sur viewProfile : on s'y branche */
-  var oldProfile = viewProfile;
-  viewProfile = function () {
-    if (state.screen === 'match') return viewMatch();
+        h += '
+              if (state.screen === 'match') return viewMatch();
     if (state.screen === 'inbox') return viewInbox();
     return oldProfile.apply(this, arguments);
   };
@@ -289,6 +268,24 @@
         h = h.replace(/Il n(?:'|&#39;|&#x27;)y a plus assez de places à cette table\. Recharge la page\./, esc(TAKEN_MSG));
       }
       return h;
+    };
+  }
+
+
+  /* Page de la table : si une autre femme a accepte avant moi, je vois seulement la note d'attente */
+  var _vt = window.viewTable;
+  if (typeof _vt === 'function') {
+    window.viewTable = function () {
+      var h = _vt.apply(this, arguments);
+      if (typeof h !== 'string' || !state.soiree || !state.session || !state.profile) return h;
+      if (!mt.ready) { mt.ready = 'loading'; loadInbox().then(function () { if (state.screen === 'soiree') render(); }); return h; }
+      var me = null; (mt.matches || []).forEach(function (m) { if (String(m.soiree_id) === String(state.soiree.id) && m.ahead && !m.paid && (m.state || 'active') === 'active') me = m; });
+      if (!me) return h;
+      var k = h.indexOf('<h3 style="font-size:22px;margin:8px 0 12px">');
+      if (k < 0) k = h.indexOf('Tu seras la première sur cette table');
+      if (k < 0) return h;
+      if (h.charAt(k - 1) !== '>' && h.lastIndexOf('<p', k) >= 0) k = h.lastIndexOf('<p', k);
+      return h.slice(0, k) + aheadBox().replace('margin:10px 0 0', 'margin:0 0 14px') + h.slice(k);
     };
   }
 
