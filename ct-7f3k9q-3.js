@@ -315,7 +315,7 @@
   function viewVerifs() {
     loadVerifs();
     var h = '<div class="pad">' + head() + '<h2 style="margin:14px 0 4px">🪪 Inscriptions à valider</h2>' +
-      '<p class="muted" style="margin:0 0 8px">Compare la pièce d\'identité, le selfie et la photo de profil. Après ta décision, les deux images sont supprimées.</p>';
+      '<p class="muted" style="margin:0 0 8px">Compare le selfie (avec la pose demandée), l\'Instagram ou Facebook et les photos de profil. Après ta décision, le selfie est supprimé.</p>';
     if (st.toast) h += '<p style="color:#FFC83D;font-weight:700">' + esc(st.toast) + '</p>';
     if (st.verifs === null || st.verifs === undefined) return h + '<p class="muted">Chargement…</p></div>';
     if (!st.verifs.length) return h + '<p class="muted" style="margin-top:20px">Aucune inscription en attente. 🎉</p>' + btn('tab', 'Retour', '#4A2A8A', 'data-t="home"') + '</div>';
@@ -324,7 +324,8 @@
       h += '<div class="card" style="cursor:default;margin-top:12px"><b style="font-size:18px">' + esc(r.prenom || '') + (r.age ? ', ' + esc(r.age) + ' ans' : '') + '</b>' +
         '<p class="muted" style="margin:2px 0 8px">' + esc(r.ville || '') + ' · ' + esc(r.email || '') + (r.submitted ? ' · ' + ago(r.submitted) : '') + '</p>' +
         social(r.social) +
-        '<div style="display:flex;gap:8px">' + img(r.idUrl, 'Pièce d\'identité') + img(r.selfUrl, 'Selfie') + img(r.photo_url, 'Photo 1') + '</div>' +
+        (r.selfie_pose ? '<p style="margin:0 0 10px"><b>Pose demandée :</b> ' + esc(r.selfie_pose) + '</p>' : '') +
+        '<div style="display:flex;gap:8px">' + (r.idUrl ? img(r.idUrl, 'Pièce d\'identité') : '') + img(r.selfUrl, 'Selfie') + img(r.photo_url, 'Photo 1') + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:8px">' + img(r.photo2_url, 'Photo 2') + img(r.photo3_url, 'Photo 3') + '</div>';
       if (st.ask === 'vno' + id) {
         h += '<div style="margin-top:10px;padding:10px;border-radius:12px;background:#3A0F25"><b>Refuser : explique pourquoi (la fille le verra)</b>' +
