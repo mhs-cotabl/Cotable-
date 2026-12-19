@@ -123,7 +123,7 @@
         URL.revokeObjectURL(url);
         c.toBlob(function (b) { b ? ok(b) : ko(new Error('image')); }, 'image/jpeg', 0.85);
       };
-      img.onerror = function () { URL.revokeObjectURL(url); ko(new Error('Image illisible')); };
+            img.onerror = function () { URL.revokeObjectURL(url); ko(new Error('Image illisible')); };
       img.src = url;
     });
   }
@@ -248,7 +248,7 @@
   }
 
   var oldRender = render;
-  render = function () {
+    render = function () {
     if (st.s && st.ok && st.loaded && !st.city) { drawChooser(); return; }
     if (st.city && st.ok && st.loaded && !st.rests.length && st.tab !== 'resto' && st.tab !== 'girls') st.tab = 'resto';
     oldRender();
@@ -302,6 +302,16 @@
     return '<div style="flex:1;min-width:0;text-align:center"><div class="muted" style="font-size:12px;margin-bottom:4px">' + label + '</div>' +
       (url ? '<a href="' + esc(url) + '" target="_blank"><img src="' + esc(url) + '" style="width:100%;max-height:260px;object-fit:contain;border-radius:12px;background:#1B0B3A"></a>' : '<div class="muted" style="padding:30px 0">—</div>') + '</div>';
   }
+  function socialUrl(v) {
+    v = String(v || '').trim(); if (!v) return '';
+    if (/^https?:\/\//i.test(v)) return v;
+    if (/^(www\.)?(instagram|facebook|fb)\.[a-z.]+\//i.test(v) || /^(m\.)?facebook\.com/i.test(v)) return 'https://' + v;
+    return 'https://instagram.com/' + v.replace(/^@/, '').replace(/[^A-Za-z0-9._]/g, '');
+  }
+  function social(v) {
+    var u = socialUrl(v);
+    return '<p style="margin:0 0 10px"><b>Instagram / Facebook :</b> ' + (u ? '<a href="' + esc(u) + '" target="_blank" rel="noopener" style="color:#FFC83D;font-weight:800;word-break:break-all">' + esc(v) + ' ↗</a>' : '<span class="muted">non renseigné</span>') + '</p>';
+  }
   function viewVerifs() {
     loadVerifs();
     var h = '<div class="pad">' + head() + '<h2 style="margin:14px 0 4px">🪪 Inscriptions à valider</h2>' +
@@ -313,6 +323,7 @@
       var id = String(r.id);
       h += '<div class="card" style="cursor:default;margin-top:12px"><b style="font-size:18px">' + esc(r.prenom || '') + (r.age ? ', ' + esc(r.age) + ' ans' : '') + '</b>' +
         '<p class="muted" style="margin:2px 0 8px">' + esc(r.ville || '') + ' · ' + esc(r.email || '') + (r.submitted ? ' · ' + ago(r.submitted) : '') + '</p>' +
+        social(r.social) +
         '<div style="display:flex;gap:8px">' + img(r.idUrl, 'Pièce d\'identité') + img(r.selfUrl, 'Selfie') + img(r.photo_url, 'Photo 1') + '</div>' +
         '<div style="display:flex;gap:8px;margin-top:8px">' + img(r.photo2_url, 'Photo 2') + img(r.photo3_url, 'Photo 3') + '</div>';
       if (st.ask === 'vno' + id) {
