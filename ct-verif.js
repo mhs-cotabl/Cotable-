@@ -41,6 +41,7 @@
       return upload(idp, f.idBlob).then(function () { return upload(sp, f.selfieBlob); }).then(function () {
         var b = JSON.parse(opts.body);
         b.id_doc_path = idp; b.selfie_path = sp; b.verif_status = 'pending';
+        if (f.social && String(f.social).trim()) b.social = String(f.social).trim().slice(0, 200);
         opts.body = JSON.stringify(b);
         return oldFetch(path, opts);
       });
@@ -61,6 +62,17 @@
     return slot('vid', 'Carte d\'identité ou passeport', 'Photo nette de la pièce, bien lisible, en entier.', !!f.idBlob, false) +
            slot('vself', 'Selfie', 'Un selfie de ton visage, à découvert, pris maintenant.', !!f.selfieBlob, true);
   }
+  function socialField() {
+    var f = state.form || {}, v = f.social || '';
+    return '<div style="margin:0 0 12px;padding:12px 14px;border-radius:14px;background:#24104A;border:2px solid ' + (String(v).trim().length >= 3 ? '#3DDC84' : '#4A2A8A') + '">' +
+      '<b>Ton compte Instagram ou Facebook</b>' +
+      '<p class="muted" style="margin:4px 0 8px">Écris ton @pseudo Instagram ou le lien de ta page Facebook. Visible uniquement par l\'équipe Cotable, jamais par les autres femmes.</p>' +
+      '<input id="vsocial" type="text" inputmode="url" autocomplete="off" autocapitalize="off" maxlength="200" placeholder="@ton_pseudo ou lien de ta page" value="' + esc(v) + '" style="width:100%;box-sizing:border-box;min-height:48px;padding:0 14px;border-radius:12px;border:0;font-size:16px"></div>';
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.id === 'vsocial') { state.form = state.form || {}; state.form.social = t.value; }
+  });
   var PROTECT = 'Cotable sert uniquement à réserver et à partager un dîner entre femmes, dans le respect de chacune. Tout comportement déplacé, harcèlement ou propos à caractère sexuel est strictement interdit et entraîne l\'exclusion immédiate du club.';
 
   document.addEventListener('change', function (e) {
@@ -80,9 +92,10 @@
     var h = oldProfile();
     if (!ready || state.profile) return h;
     var block = '<div style="margin:6px 0 16px;padding:16px;border-radius:18px;background:#2B1356;border:2px solid #FFC83D">' +
-      '<b style="color:#FFC83D;font-size:18px">Vérification de ton inscription</b>' +
-      '<p class="muted" style="margin:6px 0 12px">Cotable est un club privé de femmes qui se retrouvent pour partager une table autour d\'un dîner, dans un cadre convivial et respectueux. Pour garantir la sécurité et l\'intimité de nos groupes, notre équipe vérifie chaque inscription avant de l\'activer. Ces photos ne sont vues que par l\'équipe Cotable et sont supprimées dès la vérification faite.</p>' +
-      slots() + '<p class="muted" style="margin:0">' + PROTECT + '</p></div>';
+      '<b style="color:#FFC83D;font-size:26px;line-height:1.1;display:block">Vérification de ton profil</b>' +
+      '<p style="margin:6px 0 0;font-weight:700;font-size:16px">Pour garder le club sûr, on vérifie chaque femme avant son entrée.</p>' +
+            '<p class="muted" style="margin:6px 0 12px">Cotable est un club privé de femmes qui se retrouvent pour partager une table autour d\'un dîner, dans un cadre convivial et respectueux. Pour garantir la sécurité et l\'intimité de nos groupes, notre équipe vérifie chaque inscription avant de l\'activer. Ces photos ne sont vues que par l\'équipe Cotable et sont supprimées dès la vérification faite.</p>' +
+      slots() + socialField() + '<p class="muted" style="margin:0">' + PROTECT + '</p></div>';
     var k = h.indexOf('<button data-act="saveprofile"');
     return k < 0 ? h : h.slice(0, k) + block + h.slice(k);
   };
@@ -93,6 +106,9 @@
       try { captureForm(); } catch (x) {}
       if (!state.form.idBlob || !state.form.selfieBlob) {
         state.msg = 'Ajoute la photo de ta pièce d\'identité (ou passeport) et ton selfie pour continuer.'; render(); return;
+      }
+      if (String(state.form.social || '').trim().length < 3) {
+        state.msg = 'Écris ton compte Instagram ou Facebook pour continuer.'; render(); return;
       }
     }
     return oldSave();
