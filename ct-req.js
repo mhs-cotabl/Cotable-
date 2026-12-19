@@ -11,7 +11,7 @@
     { k: 'pf', nom: 'la photo 1' },
     { k: 'p2', nom: 'la photo 2' },
     { k: 'p3', nom: 'la photo 3' },
-    { k: 'vid', nom: 'la pièce d\'identité' },
+    { k: 'vsocial', txt: true, nom: 'ton compte Instagram ou Facebook' },
     { k: 'vself', nom: 'le selfie' },
     { k: 'nl', nom: 'la case des nouvelles et invitations' },
     { k: 'cgp', nom: 'les conditions générales' }
@@ -30,7 +30,7 @@
   function missing(k) {
     var e = el(k); if (!e) return false;
     var f = state.form || {};
-    if (k === 'pn' || k === 'ag' || k === 'vi' || k === 'wa' || k === 'me') {
+    if (k === 'pn' || k === 'ag' || k === 'vi' || k === 'wa' || k === 'me' || k === 'vsocial') {
       var v = String(e.value == null ? '' : e.value).trim();
       return !v || (k === 'ag' && !parseInt(v, 10));
     }
@@ -38,7 +38,6 @@
     if (k === 'pf') return !(f.photoBlob || f.photo_url);
     if (k === 'p2') return !f.p2Blob;
     if (k === 'p3') return !f.p3Blob;
-    if (k === 'vid') return !f.idBlob;
     if (k === 'vself') return !f.selfieBlob;
     if (k === 'nl') return !f.nl;
     if (k === 'cgp') return !(state.ag && state.ag.cgp);
