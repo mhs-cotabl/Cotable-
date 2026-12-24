@@ -43,7 +43,8 @@ var ARTS = [
 '10.4 Le Restaurant garantit MHS contre toute réclamation, action ou condamnation liée à un fait survenu dans ses locaux ou à ses services, et en supporte les frais, sauf faute prouvée de MHS.',
 '10.5 La responsabilité de MHS envers le Restaurant ne peut pas dépasser le montant de la commission perçue par MHS sur la table concernée.']],
 ['Article 11 – Image du Restaurant', [
-  '11.1 Le Restaurant autorise MHS, pour la durée du contrat, à utiliser son nom, son logo, son image et ses photographies, à titre gratuit et non exclusif, sur l’application Cotable, sur Instagram et dans la communication de Cotable.',
+//////////////////////////// fin partie 1
+'11.1 Le Restaurant autorise MHS, pour la durée du contrat, à utiliser son nom, son logo, son image et ses photographies, à titre gratuit et non exclusif, sur l’application Cotable, sur Instagram et dans la communication de Cotable.',
 '11.2 MHS utilise ces contenus uniquement pour promouvoir le Restaurant et présenter son offre. Elle ne les cède pas à des tiers et ne les utilise à aucune autre fin.',
 '11.3 Le Restaurant garantit détenir les droits sur les contenus qu’il fournit.',
 '11.4 Cette autorisation prend fin avec le contrat, sous réserve des publications déjà diffusées.']],
@@ -62,7 +63,8 @@ var ARTS = [
 '14.4 En cas de manquement grave de MHS, notamment si elle ne verse pas au Restaurant les sommes dues au titre de l’article 6, le Restaurant peut suspendre le contrat ou y mettre fin, par email, si MHS n’a pas régularisé sa situation dans un délai de cinq jours ouvrables suivant sa mise en demeure, week-ends et jours fériés exclus.',
 '14.5 Les tables confirmées avant la fin du contrat sont honorées par le Restaurant et réglées selon les articles 4 et 6.',
 '14.6 Les articles 6, 7, 10 et 12 continuent de s’appliquer après la fin du contrat.']],
-['Article 15 – Droit applicable et litiges', [
+//////////////////////////// fin partie 
+  ['Article 15 – Droit applicable et litiges', [
 '15.1 Le contrat est soumis au droit marocain.',
 '15.2 En cas de différend, les parties cherchent d’abord, de bonne foi, une solution amiable.',
 '15.3 À défaut d’accord amiable, le litige est porté devant le tribunal compétent du lieu où est situé le Restaurant.']],
@@ -87,6 +89,8 @@ function readF(){
   ['restaurant_name','manager','address','phone','booking_phone','bank_account','formulas'].forEach(function(k){ var e = document.getElementById(k); if (e) st.f[k] = e.value; });
   var c = document.getElementById('code'); if (c) st.code = c.value;
 }
+
+//////////////////////////// fin partie 2b
 function render(){
   var a = document.getElementById('app'), h = '<div class="top">CONTRAT DE PARTENARIAT</div><div class="pad">';
   if (st.step === 'load') { h += '<p class="muted">Chargement…</p>'; }
@@ -111,7 +115,7 @@ function render(){
   a.innerHTML = h;
   if (document.getElementById('cv')) initCanvas();
 }
-
+//////////////////////////// fin partie 3a
 var cvPaths = [];
 function initCanvas(){
   var cv = document.getElementById('cv'), dpr = window.devicePixelRatio || 1, w = cv.clientWidth, hh = cv.clientHeight;
@@ -131,7 +135,9 @@ function check(){
   readF();
   var f = st.f;
   st.power = document.getElementById('power').checked; st.read = document.getElementById('read').checked;
-  if (!f.restaurant_name || !f.manager || !f.address || !f.phone || !f.booking_phone || !f.bank_account || !f.formulas) { st.msg = 'Remplis tous les champs de la fiche.'; return   if (!st.drawn) { st.msg = 'Dessine ta signature dans le cadre.'; return false; }
+  if (!f.restaurant_name || !f.manager || !f.address || !f.phone || !f.booking_phone || !f.bank_account || !f.formulas) { st.msg = 'Remplis tous les champs de la fiche.'; return false; }
+//////////////////////////// fin partie 3b
+    if (!st.drawn) { st.msg = 'Dessine ta signature dans le cadre.'; return false; }
   if (!st.power || !st.read) { st.msg = 'Coche les deux cases : pouvoir d’engager le Restaurant, et « lu et approuvé ».'; return false; }
   return true;
 }
@@ -157,7 +163,7 @@ function doSign(){
     .then(function(){ st.busy = false; st.step = 'signed'; render(); window.scrollTo(0, 0); })
     .catch(function(e){ st.busy = false; st.msg = e.message; render(); });
 }
-
+//////////////////////////// fin partie 4a
 document.addEventListener('click', function(e){
   var b = e.target.closest ? e.target.closest('[data-act]') : null; if (!b) return;
   var a = b.getAttribute('data-act');
@@ -176,3 +182,4 @@ else {
     st.step = 'form'; render();
   }).catch(function(){ st.step = 'bad'; render(); });
 }
+//////////////////////////// fin du fichier
