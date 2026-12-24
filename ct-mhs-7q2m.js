@@ -2,7 +2,7 @@ var SB_URL = 'https://eqrwgycokydlxawhpcnp.supabase.co';
 var SB_KEY = 'sb_publishable_RA94hrzTN7L-r2ZWdp7_4Q_4f_0jgCn';
 var SK = 'mhs_espace_s';
 var MOIS = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
-var st = { s: null, ok: null, tab: 'home', msg: '', toast: '', busy: false, em: '', verifs: null, rests: null, stmt: null, f: {}, ask: '', edit: '' };
+var st = { s: null, ok: null, tab: 'home', msg: '', toast: '', busy: false, em: '', verifs: null, rests: null, stmt: null, cts: null, newLink: '', f: {}, ask: '', edit: '' };
 
 function esc(t){ return String(t == null ? '' : t).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function saveS(s){ try { if (s) localStorage.setItem(SK, JSON.stringify(s)); else localStorage.removeItem(SK); } catch(e){} }
@@ -43,7 +43,7 @@ function refreshTok(){
     .catch(function(){ st.s = null; saveS(null); });
 }
 function login(){
-  var em = (document.getElementById('em').value || '').trim(), pw = document.getElementById('pw').value || '';
+    var em = (document.getElementById('em').value || '').trim(), pw = document.getElementById('pw').value || '';
   st.em = em;
   if (!em || !pw) { st.msg = 'Entre ton email et ton mot de passe.'; render(); return; }
   st.busy = true; st.msg = ''; render();
@@ -58,7 +58,7 @@ function login(){
 }
 function logout(){ st.s = null; st.ok = null; st.verifs = st.rests = st.stmt = null; saveS(null); render(); }
 function start(){
-    st.ok = null; render();
+  st.ok = null; render();
   rpc('is_agent').then(function(ok){
     st.ok = ok === true; if (!st.ok) { render(); return; }
     return loadAll();
@@ -70,8 +70,8 @@ function sign(path){
     .then(function(j){ return j && j.signedURL ? SB_URL + '/storage/v1' + j.signedURL : ''; }).catch(function(){ return ''; });
 }
 function loadAll(){
-  return Promise.all([rpc('agent_verifs'), rpc('agent_restaurants'), rpc('agent_statement')]).then(function(a){
-    st.rests = a[1] || []; st.stmt = a[2] || [];
+  return Promise.all([rpc('agent_verifs'), rpc('agent_restaurants'), rpc('agent_statement'), rpc('agent_contracts').catch(function(){ return []; })]).then(function(a){
+    st.rests = a[1] || []; st.stmt = a[2] || []; st.cts = a[3] || [];
     return Promise.all((a[0] || []).map(function(v){ return (v.selfie_path ? sign(v.selfie_path) : Promise.resolve('')).then(function(u){ v.selfUrl = u; return v; }); }));
   }).then(function(v){ st.verifs = v; render(); });
 }
@@ -88,7 +88,7 @@ function viewLogin(){
   var h = '<div class="pad" style="padding-top:60px"><h1 style="font-size:32px;color:#FFC83D;margin:0 0 6px">MHS Cotable</h1><p class="muted" style="margin:0 0 24px">Espace réservé au personnel de l\'agence.</p>';
   if (st.msg) h += '<div class="err">' + esc(st.msg) + '</div>';
   h += '<input id="em" type="email" inputmode="email" autocomplete="username" placeholder="Email" value="' + esc(st.em) + '"><input id="pw" type="password" autocomplete="current-password" placeholder="Mot de passe">';
-  return h + '<button data-act="login" style="width:100%;min-height:54px;border:0;border-radius:16px;background:#FF2E93;color:#fff;font-weight:800;font-size:17px">' + (st.busy ? 'Connexion…' : 'Entrer') + '</button></div>';
+    return h + '<button data-act="login" style="width:100%;min-height:54px;border:0;border-radius:16px;background:#FF2E93;color:#fff;font-weight:800;font-size:17px">' + (st.busy ? 'Connexion…' : 'Entrer') + '</button></div>';
 }
 
 function workItems(){
@@ -108,7 +108,7 @@ function viewHome(){
   w.forEach(function(x){
     h += '<div class="card" style="border-color:' + x.c + '"><b>' + esc(x.t) + '</b><br>' + (x.go ? btn('tab', 'Ouvrir', '#4A2A8A', 'data-t="' + x.go + '"') : '') + (x.link ? wa(x.lab, x.link) : '') + '</div>';
   });
-    var T = [['verifs', '✅', 'Inscriptions', (st.verifs || []).length + ' à examiner'], ['rests', '🍽️', 'Restaurants', (st.rests || []).length + ''], ['stmt', '💰', 'Relevé par restaurant', ''], ['contrats', '📄', 'Contrats', 'bientôt']];
+  var T = [['verifs', '✅', 'Inscriptions', (st.verifs || []).length + ' à examiner'], ['rests', '🍽️', 'Restaurants', (st.rests || []).length + ''], ['stmt', '💰', 'Relevé par restaurant', ''], ['contrats', '📄', 'Contrats', (st.cts || []).length + '']];
   h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">';
   T.forEach(function(t){ h += '<button data-act="tab" data-t="' + t[0] + '" style="flex:1 1 44%;min-height:110px;padding:12px;border-radius:22px;border:3px solid #4A2A8A;background:#2B1356;color:#fff;font-weight:800;font-size:16px"><div style="font-size:30px">' + t[1] + '</div>' + t[2] + '<div class="muted" style="font-weight:400">' + t[3] + '</div></button>'; });
   return h + '</div></div>';
@@ -160,15 +160,36 @@ function viewStmt(){
   });
   return h + '</div>';
 }
+var CT_URL = 'https://cotable.club/contrat-signature-k9x4.html?t=';
+function ctWa(token, name){ return 'https://wa.me/?text=' + encodeURIComponent('Bonjour, voici le lien pour lire et signer le contrat de partenariat Cotable' + (name ? ' (' + name + ')' : '') + ' : ' + CT_URL + token); }
 function viewContrats(){
-  return head('Contrats') + '<div class="card" style="cursor:default"><b>Bientôt disponible</b><p class="muted" style="margin:6px 0 0">L\'envoi du lien de signature et le suivi (envoyé, ouvert, signé) seront ajoutés quand le texte du contrat et le mode de signature seront validés.</p></div></div>';
+  var h = head('Contrats');
+  if (st.msg) h += '<div class="err">' + esc(st.msg) + '</div>';
+  h += '<div class="card" style="cursor:default"><b>Nouveau contrat</b><p class="muted" style="margin:4px 0 10px">Le gérant remplit lui-même le reste de la fiche sur la page de signature.</p>' +
+    fld('f_cn', 'Nom du restaurant', 'La Cueva') + fld('f_ce', 'Email du gérant (il y reçoit son code)', '', 'email') + fld('f_cc', 'Taux de commission (%)', '10', 'number') +
+    btn('savecontract', st.busy ? 'Création…' : 'Créer le lien', '#FF2E93') + '</div>';
+  if (st.newLink) {
+    h += '<div class="card" style="cursor:default;border-color:#3DDC84"><b>Lien prêt</b><p class="muted" style="margin:4px 0 8px">Envoie-le uniquement au gérant concerné.</p>' +
+      '<input readonly value="' + esc(st.newLink.url) + '" onclick="this.select()" style="width:100%;margin-bottom:10px">' +
+      wa('Envoyer par WhatsApp', ctWa(st.newLink.token, st.newLink.name)) + ' ' + btn('copylink', 'Copier le lien', '#4A2A8A', 'data-u="' + esc(st.newLink.url) + '"') + '</div>';
+  }
+  var L = st.cts || [];
+  h += '<h2 style="font-size:18px;margin:14px 0 8px">Mes contrats</h2>';
+  if (!L.length) h += '<p class="muted">Aucun contrat pour le moment.</p>';
+  L.forEach(function(c){
+    var lab = c.status === 'signe' ? 'Signé' : c.status === 'ouvert' ? 'Ouvert' : 'Envoyé', col = c.status === 'signe' ? '#3DDC84' : c.status === 'ouvert' ? '#FFC83D' : '#C9B8F0';
+      h += '<div class="card" style="cursor:default"><b>' + esc(c.restaurant_name) + '</b> ' + pill(lab, col) + '<p class="muted" style="margin:6px 0 0">Commission : ' + (c.commission == null ? 'à confirmer' : esc(c.commission) + ' %') + ' · créé le ' + fmtDate(c.created_at) + (c.signed_at ? ' · signé le ' + fmtDate(c.signed_at) : '') + '</p>';
+    if (c.status !== 'signe') h += '<div style="margin-top:8px">' + wa('Renvoyer par WhatsApp', ctWa(c.token, c.restaurant_name)) + ' ' + btn('copylink', 'Copier le lien', '#4A2A8A', 'data-u="' + esc(CT_URL + c.token) + '"') + '</div>';
+    h += '</div>';
+  });
+  return h + '</div>';
 }
 
 function render(){
   var a = document.getElementById('app'), h;
   if (!st.s) h = viewLogin();
   else if (st.ok === null) h = '<div class="pad"><p class="muted">Chargement…</p></div>';
-    else if (!st.ok) h = '<div class="pad" style="padding-top:60px"><div class="err">' + esc(st.msg || 'Ce compte n\'a pas accès à cet espace.') + '</div>' + btn('logout', 'Sortir', '#4A2A8A') + '</div>';
+  else if (!st.ok) h = '<div class="pad" style="padding-top:60px"><div class="err">' + esc(st.msg || 'Ce compte n\'a pas accès à cet espace.') + '</div>' + btn('logout', 'Sortir', '#4A2A8A') + '</div>';
   else if (st.verifs === null) h = '<div class="pad"><p class="muted">Chargement…</p></div>';
   else h = st.tab === 'verifs' ? viewVerifs() : st.tab === 'rests' ? viewRests() : st.tab === 'stmt' ? viewStmt() : st.tab === 'contrats' ? viewContrats() : viewHome();
   a.innerHTML = h;
@@ -202,7 +223,7 @@ document.addEventListener('click', function(e){
   if (a === 'ask') { st.ask = el.getAttribute('data-k'); render(); return; }
   if (a === 'approve') {
     var path = el.getAttribute('data-p'); st.ask = ''; st.toast = '';
-    rpc('agent_approve', { p_id: id }).then(function(){
+        rpc('agent_approve', { p_id: id }).then(function(){
       return path ? api('/storage/v1/object/verif/' + path, { method: 'DELETE' }).catch(function(){}) : null;
     }).then(reload).then(function(){ st.toast = 'Inscription validée. Le selfie a été effacé.'; render(); })
       .catch(function(x){ st.toast = 'Impossible : ' + x.message; render(); });
@@ -216,6 +237,25 @@ document.addEventListener('click', function(e){
     rpc('agent_save_restaurant', { p: { id: st.edit || '', name: f.f_name, manager: f.f_manager, phone: f.f_phone, email: f.f_email, address: f.f_address, hours: f.f_hours, comm: String(c) } })
       .then(reload).then(function(){ st.busy = false; st.f = {}; st.edit = ''; st.toast = 'Restaurant enregistré. Il attend l\'activation par Ali.'; render(); })
       .catch(function(x){ st.busy = false; st.msg = 'Impossible : ' + x.message; render(); });
+    return;
+  }
+  if (a === 'savecontract') {
+    var g = st.f, nm = (g.f_cn || '').trim(), em = (g.f_ce || '').trim(), cm = (g.f_cc === undefined ? '' : String(g.f_cc).trim());
+    if (!nm) { st.msg = 'Écris le nom du restaurant.'; render(); return; }
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(em)) { st.msg = 'Écris un email valide pour le gérant.'; render(); return; }
+    var cn = Number(cm.replace(',', '.'));
+    if (cm === '' || isNaN(cn) || cn < 0 || cn > 100) { st.msg = 'Écris le taux de commission, entre 0 et 100.'; render(); return; }
+    st.busy = true; st.msg = ''; st.toast = ''; render();
+    rpc('agent_contract_create', { p: { restaurant_name: nm, email: em, commission: String(cn) } })
+      .then(function(r){ st.newLink = { url: CT_URL + r.token, token: r.token, name: nm }; return reload(); })
+      .then(function(){ st.busy = false; st.f = {}; st.toast = 'Contrat créé. Envoie le lien au gérant.'; render(); })
+      .catch(function(x){ st.busy = false; st.msg = 'Impossible : ' + x.message; render(); });
+    return;
+  }
+  if (a === 'copylink') {
+    var u = el.getAttribute('data-u'), done = function(){ st.toast = 'Lien copié.'; render(); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(done).catch(function(){ st.toast = 'Copie impossible : touche le lien et copie-le à la main.'; render(); });
+    else { st.toast = 'Copie impossible : touche le lien et copie-le à la main.'; render(); }
     return;
   }
   if (a === 'editrest') { var r = restOf(id); st.edit = id; st.f = { f_name: r.name, f_manager: r.manager, f_phone: r.phone, f_email: r.email, f_address: r.address, f_hours: r.hours, f_comm: r.comm }; render(); window.scrollTo(0, 0); return; }
