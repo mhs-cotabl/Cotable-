@@ -22,8 +22,7 @@
 <p style="margin:0">Une table est confirmée seulement lorsque les deux filles de cette table ont payé. Une table est toujours composée de deux filles. Tant que ce n'est pas le cas, ta place est réservée mais la table n'est pas confirmée. Si l'autre fille n'a pas payé 24 heures avant la soirée, la table est annulée et tu es remboursée.</p>
 
 <p style="margin:12px 0 4px"><b>7. Annulation et remboursement</b></p>
-<p style="margin:0">Si la soirée est annulée par Cotable ou si la table n'est pas confirmée 24 heures avant la soirée, tu es remboursée de la totalité des sommes versées, au plus tard dans les 15 jours, sur la carte utilisée pour le paiement. Si tu souhaites annuler toi-même, écris-nous : le remboursement dépend du délai restant avant la soirée et de la possibilité de te remplacer. Une absence sans prévenir ne donne pas lieu à remboursement. Les droits que la loi te garantit comme consommatrice (loi n° 31-08) restent applicables.</p>
-
+<p style="margin:0">Si la soirée est annulée par Cotable ou si la table n'est pas confirmée 24 heures avant la soirée, tu es remboursée de la totalité des sommes versées, au plus tard dans les 15 jours, sur la carte utilisée pour le paiement. Une annulation de ta part, quel que soit le délai, ne donne pas lieu à remboursement. Une absence sans prévenir ne donne pas lieu à remboursement. Les droits que la loi te garantit comme consommatrice (loi n° 31-08) restent applicables.</p>
 <p style="margin:12px 0 4px"><b>8. Règlement du restaurant et comportement</b></p>
 <p style="margin:0">Tu respectes le règlement intérieur du restaurant, le personnel et les autres participantes, ainsi que la loi. Si tu as une allergie ou un régime particulier, tu le signales toi-même au restaurant. Cotable et le restaurant peuvent refuser l'accès ou exclure une participante dont le comportement est dangereux, irrespectueux ou illégal, sans remboursement.</p>
 <p style="margin:6px 0 0"><b>Ce que Cotable vend.</b> Cotable ne propose que la réservation d'une place à une table de restaurant, pour un repas. Cotable ne vend, ne sert, ne fournit ni n'encourage la consommation d'aucune boisson alcoolisée. Les repas et les boissons sont servis par le restaurant, sous sa seule responsabilité et dans le respect de la loi et de son règlement.</p>
@@ -73,7 +72,7 @@
     var h = oldProfile();
     if (!state.profile) {
       var row = '<details style="margin:0 0 8px"><summary class="muted" style="cursor:pointer;padding:6px 4px">Lire les conditions générales</summary>' + CGU + '</details>' +
-        checkRow('cgp', 'J\'ai lu et j\'accepte les conditions générales de Cotable.', '');
+                checkRow('cgp', 'J\'ai lu et j\'accepte les conditions générales de Cotable.', '');
       h = h.replace('<button data-act="saveprofile"', row + '<button data-act="saveprofile"');
     }
     return h;
