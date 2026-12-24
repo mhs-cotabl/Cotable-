@@ -131,8 +131,7 @@ function check(){
   readF();
   var f = st.f;
   st.power = document.getElementById('power').checked; st.read = document.getElementById('read').checked;
-  if (!f.restaurant_name || !f.manager || !f.address || !f.phone || !f.booking_phone || !f.bank_account || !f.formulas) { st.msg = 'Remplis tous les champs de la fiche.'; return false; }
-    if (!st.drawn) { st.msg = 'Dessine ta signature dans le cadre.'; return false; }
+  if (!f.restaurant_name || !f.manager || !f.address || !f.phone || !f.booking_phone || !f.bank_account || !f.formulas) { st.msg = 'Remplis tous les champs de la fiche.'; return   if (!st.drawn) { st.msg = 'Dessine ta signature dans le cadre.'; return false; }
   if (!st.power || !st.read) { st.msg = 'Coche les deux cases : pouvoir d’engager le Restaurant, et « lu et approuvé ».'; return false; }
   return true;
 }
@@ -141,7 +140,7 @@ function sendCode(){
   st.msg = ''; st.ok = '';
   if (!check()) { render(); return; }
   st.busy = true; render();
-  fetch(SB_URL + '/functions/v1/contract-code', { method: 'POST', headers: hdr(), body: JSON.stringify({ token: TOKEN }) })
+  fetch(SB_URL + '/functions/v1/rapid-action', { method: 'POST', headers: hdr(), body: JSON.stringify({ token: TOKEN }) })
     .then(function(r){ return r.json().catch(function(){ return {}; }).then(function(j){ if (!r.ok) throw new Error(j.error || 'Envoi impossible pour le moment.'); }); })
     .then(function(){ st.busy = false; st.step = 'code'; st.ok = 'Code envoyé à ' + (st.f.email || 'ton email') + '. Il est valable 15 minutes.'; render(); })
     .catch(function(e){ st.busy = false; st.msg = e.message; render(); });
