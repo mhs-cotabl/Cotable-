@@ -71,8 +71,8 @@ function sign(path){
     .then(function(j){ return j && j.signedURL ? SB_URL + '/storage/v1' + j.signedURL : ''; }).catch(function(){ return ''; });
 }
 function loadAll(){
-  return Promise.all([rpc('agent_verifs'), rpc('agent_restaurants'), rpc('agent_statement'), rpc('agent_contracts').catch(function(){ return []; })]).then(function(a){
-    st.rests = a[1] || []; st.stmt = a[2] || []; st.cts = a[3] || [];
+  return Promise.all([rpc('agent_verifs'), rpc('agent_restaurants'), rpc('agent_statement'), rpc('agent_contracts').catch(function(){ return []; }), rpc('agent_flags').catch(function(){ return {}; })]).then(function(a){
+    st.rests = a[1] || []; st.stmt = a[2] || []; st.cts = a[3] || []; st.flags = a[4] || {};
     return Promise.all((a[0] || []).map(function(v){ return (v.selfie_path ? sign(v.selfie_path) : Promise.resolve('')).then(function(u){ v.selfUrl = u; return v; }); }));
   }).then(function(v){ st.verifs = v; render(); });
 }
@@ -101,7 +101,6 @@ function workItems(){
         if (s.next_date) { var d = daysTo(s.next_date); if (d >= 0 && d <= 3) a.push({ c: '#FF2E93', t: 'Prévenir ' + s.name + ' : soirée ' + (d === 0 ? 'aujourd\'hui' : d === 1 ? 'demain' : 'le ' + fmtDate(s.next_date)), link: waLink(r.phone, 'Bonjour ' + (r.manager || '') + ', petit rappel : soirée MHS Cotable le ' + fmtDate(s.next_date) + '. À très vite !'), lab: 'Prévenir sur WhatsApp' }); }
     if (Number(s.due) > 0) a.push({ c: '#3DDC84', t: 'Relevé ' + s.name + ' : reste ' + mad(s.due) + ' à verser', go: 'stmt' });
   });
-  (st.rests || []).forEach(function(r){ if (r.mine && !r.active) a.push({ c: '#8A8A99', t: r.name + ' attend l\'activation par Ali', go: 'rests' }); });
   return a;
 }
 function viewHome(){
@@ -110,9 +109,9 @@ function viewHome(){
   w.forEach(function(x){
     h += '<div class="card" style="border-color:' + x.c + '"><b>' + esc(x.t) + '</b><br>' + (x.go ? btn('tab', 'Ouvrir', '#4A2A8A', 'data-t="' + x.go + '"') : '') + (x.link ? wa(x.lab, x.link) : '') + '</div>';
   });
-  var T = [['verifs', '✅', 'Inscriptions', (st.verifs || []).length + ' à examiner'], ['rests', '🍽️', 'Restaurants', (st.rests || []).length + ''], ['stmt', '💰', 'Relevé par restaurant', ''], ['contrats', '📄', 'Contrats', (st.cts || []).length + '']];
+  var T = [['verifs', '✅', 'Inscriptions', (st.verifs || []).length + ' à examiner'], ['rests', '🍽️', 'Restaurants', ''], ['stmt', '💰', 'Relevé par restaurant', ''], ['contrats', '📄', 'Contrats', '']];
   h += '<div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px">';
-  T.forEach(function(t){ h += '<button data-act="tab" data-t="' + t[0] + '" style="flex:1 1 44%;min-height:110px;padding:12px;border-radius:22px;border:3px solid #4A2A8A;background:#2B1356;color:#fff;font-weight:800;font-size:16px"><div style="font-size:30px">' + t[1] + '</div>' + t[2] + '<div class="muted" style="font-weight:400">' + t[3] + '</div></button>'; });
+  T.forEach(function(t){ if (t[0] === 'stmt' && !(st.flags && st.flags.statement_open)) { h += '<div style="flex:1 1 44%;min-height:110px;padding:12px;border-radius:22px;border:3px solid #3A3A4A;background:#2A2A33;color:#8A8A99;font-weight:800;font-size:16px;text-align:center;opacity:.7"><div style="font-size:30px">' + t[1] + '</div>' + t[2] + '<div style="font-weight:400">Bientôt disponible</div></div>'; return; } h += '<button data-act="tab" data-t="' + t[0] + '" style="flex:1 1 44%;min-height:110px;padding:12px;border-radius:22px;border:3px solid #4A2A8A;background:#2B1356;color:#fff;font-weight:800;font-size:16px"><div style="font-size:30px">' + t[1] + '</div>' + t[2] + '<div class="muted" style="font-weight:400">' + t[3] + '</div></button>'; });
   return h + '</div></div>';
 }
 
@@ -138,16 +137,16 @@ function fld(id, label, ph, type){ return '<label>' + label + '</label><input id
 function viewRests(){
   var h = head('Restaurants');
   if (st.f.f_city === undefined) st.f.f_city = 'Marrakech';
-  if (st.msg) h += '<div class="err">' + esc(st.msg) + '</div>';
 //////// fin partie 3
-    h += '<div class="card" style="cursor:default"><b>' + (st.edit ? 'Modifier le restaurant' : 'Ajouter un restaurant partenaire') + '</b><p class="muted" style="margin:4px 0 10px">Il reste « en attente » jusqu\'à ce qu\'Ali l\'active.</p>' +
+    if (st.msg) h += '<div class="err">' + esc(st.msg) + '</div>';
+  h += '<div class="card" style="cursor:default"><b>' + (st.edit ? 'Modifier le restaurant' : 'Ajouter un restaurant partenaire') + '</b><p class="muted" style="margin:4px 0 10px">Ali s\'occupe de la suite.</p>' +
     fld('f_name', 'Nom du restaurant', 'La Cueva') + fld('f_manager', 'Nom du gérant', '') + fld('f_phone', 'Téléphone / WhatsApp', '06…', 'tel') + fld('f_email', 'Email', '', 'email') + fld('f_address', 'Adresse / quartier', '') + fld('f_city', 'Ville', 'Marrakech') + fld('f_hours', 'Heures possibles', '19h, 20h, 21h') + fld('f_comm', 'Commission proposée (%)', '10', 'number') +
     '<p style="margin:10px 0 6px"><b>Formules</b> <span class="muted">(nom, prix par personne hors boissons, description)</span></p>' + ['A', 'B', 'C'].map(function(L, i){ return '<div class="box" style="margin:0 0 10px;padding:10px;border:2px solid #4A2A8A;border-radius:14px"><b style="color:#FFC83D">Formule ' + L + '</b>' + fld('f_m' + i + 'n', 'Nom de la formule', '') + fld('f_m' + i + 'p', 'Prix par personne, hors boissons (MAD)', '', 'text') + '<label>Description (ce qui est compris)</label><textarea id="f_m' + i + 'd" rows="3">' + esc(st.f['f_m' + i + 'd'] || '') + '</textarea></div>'; }).join('') +
     '<label>Règlement intérieur (dress code, annulation…)</label><textarea id="f_rules" rows="4">' + esc(st.f.f_rules || '') + '</textarea>' +
     btn('saverest', st.busy ? 'Enregistrement…' : 'Enregistrer', '#FF2E93') + (st.edit ? btn('canceledit', 'Annuler', '#4A2A8A') : '') + '</div>';
-  (st.rests || []).forEach(function(r){
+  (st.rests || []).filter(function(r){ return st.lastRid && String(r.id) === String(st.lastRid); }).forEach(function(r){
     var id = String(r.id);
-    h += '<div class="card" style="cursor:default"><b style="font-size:18px">' + esc(r.name) + '</b> ' + (r.active ? pill('Actif', '#3DDC84', '#0B2A1A') : pill('En attente', '#FFC83D')) + '<p class="muted" style="margin:6px 0">' + esc(r.manager || 'gérant ?') + (r.phone ? ' · ' + esc(r.phone) : '') + '<br>' + esc(r.email || 'pas d\'email') + (r.address ? '<br>' + esc(r.address) : '') + '<br>Commission : ' + esc(r.comm || 0) + ' %</p>';
+    h += '<div class="card" style="cursor:default;border-color:#3DDC84"><b style="font-size:18px">' + esc(r.name) + '</b> ' + pill('Enregistré', '#3DDC84', '#0B2A1A') + '<p class="muted" style="margin:6px 0">' + esc(r.manager || 'gérant ?') + (r.phone ? ' · ' + esc(r.phone) : '') + '<br>' + esc(r.email || 'pas d\'email') + (r.address ? '<br>' + esc(r.address) : '') + '<br>Commission : ' + esc(r.comm || 0) + ' %</p>';
     (r.menus || []).forEach(function(m){ h += '<p class="muted" style="margin:2px 0 0">Formule ' + esc(m.letter) + ' · ' + esc(m.name) + ' · ' + esc(m.price) + ' MAD' + (m.description ? '<br>' + esc(m.description) : '') + '</p>'; });
     h += '<div>'; (r.photos || []).forEach(function(p){ h += '<span style="display:inline-block;width:31%;margin:0 2% 8px 0;vertical-align:top"><img src="' + esc(p.url) + '" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px">' + '<button data-act="rmphoto" data-id="' + esc(p.id) + '" style="width:100%;min-height:34px;border:0;border-radius:10px;background:#3A0F25;color:#fff;font-size:12px">Retirer</button></span>'; }); h += '</div>';
     h += '<label style="margin-top:6px">Ajouter une photo</label><input type="file" accept="image/*" data-rid="' + esc(id) + '" class="up" style="padding:8px">';
@@ -158,13 +157,14 @@ function viewRests(){
 }
 function viewStmt(){
   var h = head('Relevé par restaurant');
+  if (!(st.flags && st.flags.statement_open)) return h + '<p class="muted">Cette rubrique n\'est pas encore disponible.</p></div>';
   h += '<p class="muted">Calculé sur les tables confirmées : encaissé − frais de service − commission d\'Ali − déjà réglé. Tu ne paies rien : tu envoies le point au restaurant.</p>';
   if (!(st.stmt || []).length) return h + '<p class="muted">Aucun restaurant.</p></div>';
   st.stmt.forEach(function(s){
     var r = restOf(s.id), msg = 'Bonjour ' + (r.manager || '') + ', voici le point MHS Cotable : ' + s.persons + ' personne(s) confirmée(s) sur ' + s.tables + ' soirée(s). Montant à vous verser : ' + mad(s.owed) + ', déjà réglé : ' + mad(s.settled) + ', reste : ' + mad(s.due) + '. Merci !';
-    h += '<div class="card" style="cursor:default"><b style="font-size:18px">' + esc(s.name) + '</b><p class="muted" style="margin:6px 0">' + s.tables + ' soirée(s) · ' + s.persons + ' personne(s) · ' + s.cancelled + ' annulée(s)' + (s.next_date ? '<br>Prochaine soirée : ' + fmtDate(s.next_date) : '') + '</p>' +
 //////// fin partie 4
-            '<p style="margin:0"><b>À verser : ' + mad(s.owed) + '</b><br>Déjà réglé : ' + mad(s.settled) + '<br><b style="color:#3DDC84;font-size:18px">Reste : ' + mad(s.due) + '</b></p>' + wa('Envoyer le relevé', waLink(r.phone, msg)) + '</div>';
+        h += '<div class="card" style="cursor:default"><b style="font-size:18px">' + esc(s.name) + '</b><p class="muted" style="margin:6px 0">' + s.tables + ' soirée(s) · ' + s.persons + ' personne(s) · ' + s.cancelled + ' annulée(s)' + (s.next_date ? '<br>Prochaine soirée : ' + fmtDate(s.next_date) : '') + '</p>' +
+      '<p style="margin:0"><b>À verser : ' + mad(s.owed) + '</b><br>Déjà réglé : ' + mad(s.settled) + '<br><b style="color:#3DDC84;font-size:18px">Reste : ' + mad(s.due) + '</b></p>' + wa('Envoyer le relevé', waLink(r.phone, msg)) + '</div>';
   });
   return h + '</div>';
 }
@@ -211,13 +211,13 @@ document.addEventListener('change', function(e){
       if (!r.ok) throw new Error('envoi de la photo refusé');
       return rpc('agent_add_photo', { p_rid: rid, p_url: SB_URL + '/storage/v1/object/public/restphotos/' + path });
     });
-  }).then(reload).then(function(){ st.toast = 'Photo ajoutée.'; render(); }).catch(function(x){ st.msg = 'Photo : ' + x.message; render(); });
+//////// fin partie 5
+      }).then(reload).then(function(){ st.toast = 'Photo ajoutée.'; render(); }).catch(function(x){ st.msg = 'Photo : ' + x.message; render(); });
 });
 document.addEventListener('click', function(e){
   var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null; if (!el) return;
   var a = el.getAttribute('data-act'), id = el.getAttribute('data-id');
-//////// fin partie 5
-    if (a === 'login') return login();
+  if (a === 'login') return login();
   if (a === 'logout') return logout();
   if (a === 'tab') { st.tab = el.getAttribute('data-t'); st.ask = ''; st.toast = ''; st.msg = ''; render(); window.scrollTo(0, 0); return; }
   if (a === 'ask') { st.ask = el.getAttribute('data-k'); render(); return; }
@@ -239,7 +239,7 @@ document.addEventListener('click', function(e){
     if (!ms.length) { st.msg = 'Ajoute au moins une formule avec son nom et son prix.'; render(); return; }
     st.busy = true; st.msg = ''; render();
     rpc('agent_save_restaurant', { p: { id: st.edit || '', name: f.f_name, manager: f.f_manager, phone: f.f_phone, email: f.f_email, address: f.f_address, city: f.f_city, hours: f.f_hours, rules: f.f_rules, menus: ms, comm: String(c) } })
-      .then(reload).then(function(){ st.busy = false; st.f = {}; st.edit = ''; st.toast = 'Restaurant enregistré. Il attend l\'activation par Ali.'; render(); })
+      .then(function(rid){ st.lastRid = String(st.edit || rid); return reload(); }).then(function(){ st.busy = false; st.f = {}; st.edit = ''; st.toast = 'Restaurant enregistré. Tu peux ajouter ses photos ci-dessous.'; render(); })
       .catch(function(x){ st.busy = false; st.msg = 'Impossible : ' + x.message; render(); });
     return;
   }
@@ -262,12 +262,13 @@ document.addEventListener('click', function(e){
     else { st.toast = 'Copie impossible : touche le lien et copie-le à la main.'; render(); }
     return;
   }
-  if (a === 'editrest') { var r = restOf(id); st.edit = id; st.f = { f_name: r.name, f_manager: r.manager, f_phone: r.phone, f_email: r.email, f_address: r.address, f_city: r.city || 'Marrakech', f_hours: r.hours, f_comm: r.comm, f_rules: r.rules }; (r.menus || []).forEach(function(m, i){ if (i < 3) { st.f['f_m' + i + 'n'] = m.name; st.f['f_m' + i + 'p'] = m.price; st.f['f_m' + i + 'd'] = m.description || ''; } }); render(); window.scrollTo(0, 0); return; }
 //////// fin partie 6
-    if (a === 'canceledit') { st.edit = ''; st.f = {}; render(); return; }
+    if (a === 'editrest') { var r = restOf(id); st.edit = id; st.f = { f_name: r.name, f_manager: r.manager, f_phone: r.phone, f_email: r.email, f_address: r.address, f_city: r.city || 'Marrakech', f_hours: r.hours, f_comm: r.comm, f_rules: r.rules }; (r.menus || []).forEach(function(m, i){ if (i < 3) { st.f['f_m' + i + 'n'] = m.name; st.f['f_m' + i + 'p'] = m.price; st.f['f_m' + i + 'd'] = m.description || ''; } }); render(); window.scrollTo(0, 0); return; }
+  if (a === 'canceledit') { st.edit = ''; st.f = {}; render(); return; }
   if (a === 'rmphoto') { rpc('agent_remove_photo', { p_id: Number(id) }).then(reload).then(function(){ st.toast = 'Photo retirée.'; render(); }).catch(function(x){ st.toast = 'Impossible : ' + x.message; render(); }); return; }
 });
 
 st.s = loadS();
 if (st.s) start(); else render();
+
 //////// fin du fichier
