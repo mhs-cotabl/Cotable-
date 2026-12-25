@@ -279,3 +279,16 @@ if (st.s) start(); else render();
     return oldHome().replace(/<button data-act="tab" data-t="rests"[\s\S]*?<\/button>/, '');
   };
 })();
+/* Journal : chaque connexion de la commerciale est enregistrée pour l'admin */
+(function () {
+  var fresh = false, oldLogin = login, oldStart = start;
+  login = function () {
+    fresh = true;
+    setTimeout(function () { fresh = false; }, 20000);
+    return oldLogin();
+  };
+  start = function () {
+    if (fresh) { fresh = false; rpc('agent_log_login').catch(function () {}); }
+    return oldStart();
+  };
+})();
