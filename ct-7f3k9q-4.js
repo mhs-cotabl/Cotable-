@@ -161,3 +161,52 @@
   };
 })();
 /* Correctif : quand tous les restaurants sont retirés, on peut toujours aller à l'accueil et à « Retirés » */ (function () { var fake = false, oldR = render, oldH = viewHome; render = function () { var orig = st.rests, did = false; if (st.ok && st.loaded && st.city && !(st.rests || []).length && (st.tab === 'home' || st.tab === 'retires')) { st.rests = [{ id: '__aucun__', name: '', active: false }]; did = true; } fake = did; try { return oldR(); } finally { if (did) st.rests = orig; fake = false; } }; viewHome = function () { var h = oldH(); return fake ? h.replace('1 actif', 'aucun actif') : h; }; })();
+/* Nouveaux restaurants (contrat signé) : ils attendent ton activation, avec leurs photos */
+(function () {
+  var pend = {}, ph = {}, asked = false;
+  function scan() {
+    (st.allRests || []).forEach(function (r) {
+      if (r.active === false && r.removed !== true) pend[String(r.id)] = r;
+      else if (r.active !== false) delete pend[String(r.id)];
+    });
+  }
+  function loadPh() {
+    if (asked || !Object.keys(pend).length) return;
+    asked = true;
+    pub('restaurant_photos?select=restaurant_id,url&order=id').then(function (a) {
+      (a || []).forEach(function (x) { var k = String(x.restaurant_id); (ph[k] = ph[k] || []).push(x.url); });
+      keep();
+    }).catch(function () {});
+  }
+  var oldRender = render;
+  render = function () { scan(); loadPh(); return oldRender(); };
+  var oldHome = viewHome;
+  viewHome = function () {
+    var h = oldHome(), ids = Object.keys(pend);
+    if (!ids.length) return h;
+    if (st.tab === 'retires') {
+      var parts = h.split('<div class="card"');
+      ids.forEach(function (id) {
+        var r = pend[id], key = '<b style="font-size:18px">' + esc(r.name) + '</b>';
+        for (var i = 1; i < parts.length; i++) {
+          if (parts[i].indexOf(key) < 0) continue;
+          var c = parts[i].replace('Retiré', 'En attente').replace('Remettre ce restaurant ?', 'Activer ce restaurant ?').replace('Oui, remettre', 'Oui, activer').replace('>Remettre<', '>Activer<');
+          var imgs = (ph[id] || []).map(function (u) { return '<img src="' + esc(u) + '" alt="" style="width:31%;margin:6px 2% 0 0;aspect-ratio:3/4;object-fit:cover;border-radius:10px">'; }).join('');
+          var j = c.indexOf('</p>');
+          parts[i] = j < 0 ? c : c.slice(0, j + 4) + (imgs ? '<div>' + imgs + '</div>' : '');
+          if (j >= 0) parts[i] += c.slice(j + 4);
+          break;
+        }
+      });
+      return parts.join('<div class="card"').replace(/(📦 Retirés<span[^>]*> · )(\d+)/, function (m, a, n) { return a + Math.max(0, Number(n) - ids.length); });
+    }
+    if (st.tab && st.tab !== 'home') return h;
+    var cards = '';
+    ids.forEach(function (id) {
+      cards += '<div class="card" style="cursor:default;margin-top:10px;border-color:#FFC83D"><b>🆕 ' + esc(pend[id].name) + '</b> : contrat signé, à vérifier et activer<br>' + btn('tab', 'Voir et activer', '#4A2A8A', 'data-t="retires"') + '</div>';
+    });
+    var k = h.lastIndexOf('</div>');
+    h = k < 0 ? h : h.slice(0, k) + cards + h.slice(k);
+    return h.replace(/(📦 Retirés<span[^>]*> · )(\d+)/, function (m, a, n) { return a + Math.max(0, Number(n) - ids.length); });
+  };
+})();
