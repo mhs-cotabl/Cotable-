@@ -2,7 +2,7 @@
 (function () {
   try {
     var ua = navigator.userAgent || '';
-    var ios = /iPhone|iPad|iPod/.test(ua);
+    var ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
     var safari = ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS|Instagram|FBAN|FBAV|Line|TikTok/.test(ua);
     var installed = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
     if (!safari || installed) return;
