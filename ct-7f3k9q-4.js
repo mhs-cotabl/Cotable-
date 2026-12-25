@@ -98,3 +98,24 @@
       .catch(function (x) { st.toast = 'Impossible : ' + x.message; keep(); });
   }, true);
 })();
+/* Un restaurant avec une table confirmée à venir ne peut pas être retiré */
+(function () {
+  function hasTable(rid) {
+    return (st.soirees || []).some(function (so) { return String(so.restaurant_id) === String(rid) && String(so.date) >= todayIso() && tableOk(so); });
+  }
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el) return;
+    var act = el.getAttribute('data-act'), rid = '';
+    if (act === 'ask') { var k = el.getAttribute('data-k') || ''; if (k.indexOf('rm') !== 0) return; rid = k.slice(2); }
+    else if (act === 'toggleresto' && el.getAttribute('data-o') === '0') rid = el.getAttribute('data-id') || '';
+    else return;
+    var r = (st.allRests || []).filter(function (x) { return String(x.id) === String(rid); })[0];
+    if (!r || r.active === false) return;
+    if (!hasTable(rid)) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    st.ask = '';
+    st.toast = 'Impossible de retirer ' + (r.name || 'ce restaurant') + ' : une table est confirmée. Tu pourras le retirer quand il n\'y aura plus de table confirmée.';
+    keep();
+  }, true);
+})();
