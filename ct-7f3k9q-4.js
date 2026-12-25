@@ -160,3 +160,4 @@
     return j < 0 ? h : h.slice(0, j) + tile + h.slice(j);
   };
 })();
+/* Correctif : quand tous les restaurants sont retirés, on peut toujours aller à l'accueil et à « Retirés » */ (function () { var fake = false, oldR = render, oldH = viewHome; render = function () { var orig = st.rests, did = false; if (st.ok && st.loaded && st.city && !(st.rests || []).length && (st.tab === 'home' || st.tab === 'retires')) { st.rests = [{ id: '__aucun__', name: '', active: false }]; did = true; } fake = did; try { return oldR(); } finally { if (did) st.rests = orig; fake = false; } }; viewHome = function () { var h = oldH(); return fake ? h.replace('1 actif', 'aucun actif') : h; }; })();
