@@ -1,7 +1,7 @@
 var SB_URL = 'https://eqrwgycokydlxawhpcnp.supabase.co';
 var SB_KEY = 'sb_publishable_RA94hrzTN7L-r2ZWdp7_4Q_4f_0jgCn';
 var TOKEN = (new URLSearchParams(location.search).get('t') || '').replace(/[^A-Za-z0-9]/g, '');
-var st = { c: null, step: 'load', msg: '', ok: '', busy: false, f: {}, fm: [{ n: '', p: '', d: '' }, { n: '', p: '', d: '' }, { n: '', p: '', d: '' }], drawn: false, read: false, power: false, code: '' };
+var st = { c: null, step: 'load', msg: '', ok: '', busy: false, f: {}, fm: [{ n: '', p: '', d: '' }, { n: '', p: '', d: '' }, { n: '', p: '', d: '' }], drawn: false, read: false, power: false, code: '', photos: [], upl: false };
 
 var ARTS = [
 ['Article 1 – Parties', ['Le présent contrat est conclu entre Morocco Hospitality Services, agence de voyages, d’organisation et de distribution, licenciée (licence ODV-29117), dont le siège est à la Place du 3 Mars, Ouarzazate (« MHS »), et le restaurant désigné dans la fiche de signature (le « Restaurant »).']],
@@ -22,7 +22,8 @@ var ARTS = [
 ['Article 6 – Paiement du Restaurant', [
 '6.1 MHS encaisse le prix des Formules pour le compte du Restaurant. Pour chaque table confirmée, elle lui reverse le prix de la Formule, diminué de la commission prévue à l’article 4, au plus tard 6 heures avant l’heure de la soirée.',
 '6.2 Le versement est effectué par virement sur le compte bancaire indiqué dans la fiche de signature. Cotable adresse au Restaurant un relevé par email.',
-'6.3 Le Restaurant ne peut rien réclamer aux Clientes au titre de la Formule.',
+//////// fin partie 1
+  '6.3 Le Restaurant ne peut rien réclamer aux Clientes au titre de la Formule.',
 '6.4 Si le Restaurant annule une table confirmée, MHS rembourse les Clientes, et le Restaurant restitue à MHS toute somme déjà perçue pour cette table.',
 '6.5 Lorsqu’une table confirmée est annulée à la demande des Clientes, Cotable en informe le Restaurant au plus tard 6 heures avant l’heure de la soirée. Les sommes encaissées ne sont pas remboursées aux Clientes. MHS verse alors au Restaurant 50 % du prix de la Formule encaissé pour la table, après déduction de la commission prévue à l’article 4. MHS conserve le solde.']],
 ['Article 7 – Remboursements des Clientes', [
@@ -39,14 +40,14 @@ var ARTS = [
 ['Article 10 – Responsabilité', [
 '10.1 Le Restaurant est seul responsable de l’exécution de sa prestation et de tout ce qui se passe dans ses locaux pendant le service : qualité, hygiène et sécurité des repas et des boissons, accueil, comportement de son personnel, incidents, accidents, litiges entre personnes présentes, objets perdus ou volés.',
 '10.2 Le Restaurant est seul responsable de ses autorisations et licences, notamment pour le service des boissons. Il déclare disposer d’une assurance de responsabilité civile couvrant son activité.',
-//////// fin partie 1
-  '10.3 MHS n’est responsable que de la réservation, de l’encaissement et du reversement. Elle n’est pas partie aux litiges entre une Cliente et le Restaurant, ni entre Clientes.',
+'10.3 MHS n’est responsable que de la réservation, de l’encaissement et du reversement. Elle n’est pas partie aux litiges entre une Cliente et le Restaurant, ni entre Clientes.',
 '10.4 Le Restaurant garantit MHS contre toute réclamation, action ou condamnation liée à un fait survenu dans ses locaux ou à ses services, et en supporte les frais, sauf faute prouvée de MHS.',
 '10.5 La responsabilité de MHS envers le Restaurant ne peut pas dépasser le montant de la commission perçue par MHS sur la table concernée.']],
 ['Article 11 – Image du Restaurant', [
 '11.1 Le Restaurant autorise MHS, pour la durée du contrat, à utiliser son nom, son logo, son image et ses photographies, à titre gratuit et non exclusif, sur l’application Cotable, sur Instagram et dans la communication de Cotable.',
 '11.2 MHS utilise ces contenus uniquement pour promouvoir le Restaurant et présenter son offre. Elle ne les cède pas à des tiers et ne les utilise à aucune autre fin.',
-'11.3 Le Restaurant garantit détenir les droits sur les contenus qu’il fournit.',
+//////// fin partie 2
+  '11.3 Le Restaurant garantit détenir les droits sur les contenus qu’il fournit.',
 '11.4 Cette autorisation prend fin avec le contrat, sous réserve des publications déjà diffusées.']],
 ['Article 12 – Confidentialité et discrétion', [
 '12.1 MHS présente le service aux Clientes sous le seul nom « Cotable ». Le Restaurant s’engage à ne pas révéler aux Clientes ni au public l’identité de MHS ni son lien avec Cotable.',
@@ -81,9 +82,9 @@ function rpc(name, body){
     .then(function(r){ return r.json().catch(function(){ return null; }).then(function(j){ if (!r.ok) throw new Error((j && (j.message || j.hint)) || ('erreur ' + r.status)); return j; }); });
 }
 function field(id, label, ro, multi){
-//////// fin partie 2
-    var v = esc(st.f[id] || '');
-  return '<label class="l" for="' + id + '">' + label + '</label>' + (multi ? '<textarea id="' + id + '" rows="3"' + (ro ? ' readonly' : '') + '>' + v + '</textarea>' : '<input id="' + id + '" value="' + v + '"' + (ro ? ' readonly' : '') + '>');
+  var v = esc(st.f[id] || '');
+//////// fin partie 3
+    return '<label class="l" for="' + id + '">' + label + '</label>' + (multi ? '<textarea id="' + id + '" rows="3"' + (ro ? ' readonly' : '') + '>' + v + '</textarea>' : '<input id="' + id + '" value="' + v + '"' + (ro ? ' readonly' : '') + '>');
 }
 function fmBlocks(){
   var h = '<label class="l">Formules et prix (jusqu’à 3 formules ; laisse vide celles que tu n’as pas)</label>';
@@ -96,8 +97,22 @@ function fmBlocks(){
   }
   return h;
 }
+function photoBlock(){
+  var h = '<label class="l">Photos du Restaurant (1 à 3 photos : la salle, les plats)</label><div class="box">';
+  st.photos.forEach(function(u, i){ h += '<span style="display:inline-block;width:31%;margin:0 2% 8px 0;vertical-align:top"><img src="' + esc(u) + '" alt="" style="width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px"><button class="b g" data-act="rmph" data-i="' + i + '" style="min-height:34px;font-size:12px;margin-top:4px">Retirer</button></span>'; });
+  if (st.upl) h += '<p class="muted">Envoi de la photo…</p>';
+  else if (st.photos.length < 3) h += '<input type="file" accept="image/*" id="ph_in">';
+  return h + '</div>';
+}
+function shrink(file){
+  return new Promise(function(res, rej){
+    var im = new Image(), u = URL.createObjectURL(file);
+    im.onload = function(){ var r = Math.min(1, 1400 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(function(b){ b ? res(b) : rej(new Error('photo')); }, 'image/jpeg', 0.82); };
+    im.onerror = function(){ rej(new Error('photo illisible')); }; im.src = u;
+  });
+}
 function readF(){
-  ['restaurant_name','manager','address','phone','booking_phone','bank_account'].forEach(function(k){ var e = document.getElementById(k); if (e) st.f[k] = e.value; });
+  ['restaurant_name','manager','address','city','hours','rules','phone','booking_phone','bank_account'].forEach(function(k){ var e = document.getElementById(k); if (e) st.f[k] = e.value; });
   for (var i = 0; i < 3; i++) {
     var a = document.getElementById('fm_n_' + i), b = document.getElementById('fm_p_' + i), d = document.getElementById('fm_d_' + i);
     if (a) st.fm[i].n = a.value; if (b) st.fm[i].p = b.value; if (d) st.fm[i].d = d.value;
@@ -114,7 +129,8 @@ function render(){
     h += '<h1 style="font-size:22px;margin:0 0 6px">Contrat de partenariat</h1><p class="muted" style="margin:0 0 16px">Lis le contrat, vérifie ta fiche, puis signe en bas de la page.</p>';
     h += '<div class="box">' + ARTS.map(function(x){ return '<div class="art"><h3>' + esc(x[0]) + '</h3>' + x[1].map(function(p){ return '<p>' + esc(p) + '</p>'; }).join('') + '</div>'; }).join('') + '</div>';
     h += '<h2 style="font-size:18px;margin:6px 0 10px">Fiche de signature</h2><div class="box">';
-    h += field('restaurant_name', 'Nom du Restaurant') + field('manager', 'Gérant') + field('address', 'Adresse', false, true) + field('phone', 'Téléphone') + field('booking_phone', 'Numéro de réservation (appelé par Cotable 24 h avant la soirée)') + field('email', 'Email (le code de confirmation sera envoyé ici)', true) + field('bank_account', 'Compte bancaire (RIB)') + fmBlocks();
+//////// fin partie 4
+        h += field('restaurant_name', 'Nom du Restaurant') + field('manager', 'Gérant') + field('address', 'Adresse', false, true) + field('city', 'Ville') + field('hours', 'Heures possibles (ex. 19h, 20h, 21h)') + field('phone', 'Téléphone') + field('booking_phone', 'Numéro de réservation (appelé par Cotable 24 h avant la soirée)') + field('email', 'Email (le code de confirmation sera envoyé ici)', true) + field('bank_account', 'Compte bancaire (RIB)') + fmBlocks() + field('rules', 'Règlement intérieur (tenue, comportement, âge, horaires, règles de sécurité)', false, true) + photoBlock();
     h += '<label class="l">Taux de commission de MHS</label><input value="' + (st.c.commission == null ? 'à confirmer' : esc(st.c.commission) + ' %') + '" readonly>';
     h += '</div>';
     h += '<h2 style="font-size:18px;margin:6px 0 10px">Signature</h2><div class="box"><p class="muted" style="margin:0 0 8px">Signe avec ton doigt dans le cadre.</p><canvas id="cv"></canvas><button class="b g" data-act="clear">Effacer</button></div>';
@@ -123,8 +139,7 @@ function render(){
     if (st.msg) h += '<div class="err">' + esc(st.msg) + '</div>';
     if (st.ok) h += '<div class="ok">' + esc(st.ok) + '</div>';
     if (st.step === 'form') { h += '<button class="b" data-act="sendcode"' + (st.busy ? ' disabled' : '') + '>Recevoir le code par email</button>'; }
-//////// fin partie 3
-        else { h += '<label class="l" for="code">Code reçu par email (6 chiffres)</label><input id="code" inputmode="numeric" maxlength="6" value="' + esc(st.code) + '"><button class="b" data-act="sign"' + (st.busy ? ' disabled' : '') + '>Signer le contrat</button><button class="b g" data-act="sendcode">Renvoyer le code</button>'; }
+    else { h += '<label class="l" for="code">Code reçu par email (6 chiffres)</label><input id="code" inputmode="numeric" maxlength="6" value="' + esc(st.code) + '"><button class="b" data-act="sign"' + (st.busy ? ' disabled' : '') + '>Signer le contrat</button><button class="b g" data-act="sendcode">Renvoyer le code</button>'; }
   }
   h += '</div>';
   a.innerHTML = h;
@@ -150,23 +165,25 @@ function check(){
   readF();
   var f = st.f;
   st.power = document.getElementById('power').checked; st.read = document.getElementById('read').checked;
-  if (!f.restaurant_name || !f.manager || !f.address || !f.phone || !f.booking_phone || !f.bank_account) { st.msg = 'Remplis tous les champs de la fiche.'; return false; }
+  if (!f.restaurant_name || !f.manager || !f.address || !(f.city || '').trim() || !(f.hours || '').trim() || !(f.rules || '').trim() || !f.phone || !f.booking_phone || !f.bank_account) { st.msg = 'Remplis tous les champs de la fiche.'; return false; }
   var ph = String(f.phone).replace(/[\s.\-]/g, ''), bp = String(f.booking_phone).replace(/[\s.\-]/g, ''), rb = String(f.bank_account).replace(/\s/g, '');
   if (!/^[0-9]{9,10}$/.test(ph)) { st.msg = 'Téléphone : 10 chiffres au maximum, sans lettres (ex. 0612345678).'; return false; }
   if (!/^[0-9]{9,10}$/.test(bp)) { st.msg = 'Numéro de réservation : 10 chiffres au maximum, sans lettres (ex. 0612345678).'; return false; }
-  if (!/^[0-9]{24}$/.test(rb)) { st.msg = 'RIB : il faut exactement 24 chiffres, sans lettres.'; return false; }
+//////// fin partie 5
+    if (!/^[0-9]{24}$/.test(rb)) { st.msg = 'RIB : il faut exactement 24 chiffres, sans lettres.'; return false; }
   f.phone = ph; f.booking_phone = bp; f.bank_account = rb;
-  var lines = [];
+  var lines = [], menus = [];
   for (var i = 0; i < 3; i++) {
     var m = st.fm[i], n = (m.n || '').trim(), pr = (m.p || '').trim().replace(',', '.'), de = (m.d || '').trim();
     if (!n && !pr && !de) { if (i === 0) { st.msg = 'Remplis au moins la formule 1 : nom, prix et description.'; return false; } continue; }
     if (!n || !pr || !de || isNaN(Number(pr)) || Number(pr) <= 0) { st.msg = 'Formule ' + (i + 1) + ' : remplis le nom, un prix valide et la description.'; return false; }
+    menus.push({ letter: ['A', 'B', 'C'][i], name: n, price: Number(pr), description: de.replace(/\s*\n\s*/g, ' ') });
     lines.push('Formule ' + (i + 1) + ' : ' + n + ' – ' + pr + ' MAD par personne, hors boissons – ' + de.replace(/\s*\n\s*/g, ' '));
   }
-  f.formulas = lines.join('\n');
+  f.formulas = lines.join('\n'); f.menus = menus;
+  if (!st.photos.length) { st.msg = 'Ajoute au moins une photo du Restaurant.'; return false; }
   if (!st.drawn) { st.msg = 'Dessine ta signature dans le cadre.'; return false; }
-//////// fin partie 4
-    if (!st.power || !st.read) { st.msg = 'Coche les deux cases : pouvoir d’engager le Restaurant, et « lu et approuvé ».'; return false; }
+  if (!st.power || !st.read) { st.msg = 'Coche les deux cases : pouvoir d’engager le Restaurant, et « lu et approuvé ».'; return false; }
   return true;
 }
 
@@ -187,9 +204,9 @@ function doSign(){
   var cv = document.getElementById('cv'), png = cv.toDataURL('image/png');
   st.busy = true; render();
   var f = st.f;
-  rpc('contract_sign', { p_token: TOKEN, p_code: st.code.trim(), p: { restaurant_name: f.restaurant_name, manager: f.manager, address: f.address, phone: f.phone, booking_phone: f.booking_phone, bank_account: f.bank_account, formulas: f.formulas, signature_png: png, user_agent: navigator.userAgent, client_time: new Date().toISOString() } })
+  rpc('contract_sign', { p_token: TOKEN, p_code: st.code.trim(), p: { restaurant_name: f.restaurant_name, manager: f.manager, address: f.address, phone: f.phone, booking_phone: f.booking_phone, bank_account: f.bank_account, formulas: f.formulas, city: f.city, hours: f.hours, rules: f.rules, menus: f.menus, photos: st.photos, signature_png: png, user_agent: navigator.userAgent, client_time: new Date().toISOString() } })
     .then(function(){ st.busy = false; st.step = 'signed'; render(); window.scrollTo(0, 0); })
-    .catch(function(e){ st.busy = false; st.msg = e.message; render(); });
+        .catch(function(e){ st.busy = false; st.msg = e.message; render(); });
 }
 
 document.addEventListener('click', function(e){
@@ -198,17 +215,32 @@ document.addEventListener('click', function(e){
   if (a === 'clear') { cvPaths = []; st.drawn = false; readF(); render(); }
   else if (a === 'sendcode') sendCode();
   else if (a === 'sign') doSign();
+  else if (a === 'rmph') { readF(); st.photos.splice(Number(b.getAttribute('data-i')), 1); render(); }
+});
+
+document.addEventListener('change', function(e){
+  var el = e.target; if (!el || el.id !== 'ph_in' || !el.files || !el.files[0]) return;
+  var file = el.files[0]; readF(); st.msg = ''; st.upl = true; render();
+  shrink(file).then(function(blob){
+    var name = Date.now() + '.jpg', path = 'contract/' + TOKEN + '/' + name;
+    return fetch(SB_URL + '/storage/v1/object/restphotos/' + path, { method: 'POST', headers: { apikey: SB_KEY, 'Content-Type': 'image/jpeg' }, body: blob }).then(function(r){
+      if (!r.ok) throw new Error('envoi de la photo refusé');
+      st.photos.push(SB_URL + '/storage/v1/object/public/restphotos/' + path);
+    });
+  }).catch(function(x){ st.msg = 'Photo : ' + x.message; }).then(function(){ st.upl = false; render(); });
 });
 
 if (!TOKEN) { st.step = 'bad'; render(); }
 else {
   render();
   rpc('contract_get', { p_token: TOKEN }).then(function(c){
-    if (!c) { st.step = 'bad'; render(); return; }
+//////// fin partie 6
+        if (!c) { st.step = 'bad'; render(); return; }
     if (c.status === 'signe') { st.step = 'signed'; render(); return; }
-    st.c = c; st.f = { restaurant_name: c.restaurant_name, manager: c.manager, address: c.address, phone: c.phone, booking_phone: c.booking_phone, email: c.email, bank_account: c.bank_account, formulas: c.formulas };
-//////// fin partie 5
-        st.step = 'form'; render();
+    st.c = c; st.f = { restaurant_name: c.restaurant_name, manager: c.manager, address: c.address, phone: c.phone, booking_phone: c.booking_phone, email: c.email, bank_account: c.bank_account, formulas: c.formulas, city: c.city || 'Marrakech', hours: c.hours, rules: c.rules };
+    st.step = 'form'; render();
   }).catch(function(){ st.step = 'bad'; render(); });
 }
-//////// fin partie 6
+
+//////// fin du fichier
+      
