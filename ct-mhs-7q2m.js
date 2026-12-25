@@ -271,4 +271,11 @@ document.addEventListener('click', function(e){
 st.s = loadS();
 if (st.s) start(); else render();
 
-//////// fin du fichier
+//////// fin du fichier 
+/* Plus de rubrique « Restaurants » : le gérant remplit tout dans le contrat */
+(function () {
+  var oldHome = viewHome;
+  viewHome = function () {
+    return oldHome().replace(/<button data-act="tab" data-t="rests"[\s\S]*?<\/button>/, '');
+  };
+})();
