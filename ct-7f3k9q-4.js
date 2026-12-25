@@ -210,3 +210,29 @@
     return h.replace(/(📦 Retirés<span[^>]*> · )(\d+)/, function (m, a, n) { return a + Math.max(0, Number(n) - ids.length); });
   };
 })();
+/* « Voir et activer » : n'affiche que le(s) nouveau(x) restaurant(s) en attente */
+(function () {
+  var only = false;
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('button,[data-act]') : null;
+    if (!b) return;
+    if (b.getAttribute('data-pend')) only = true;
+    else if (b.getAttribute('data-act') === 'tab') only = false;
+  }, true);
+  var oldHome = viewHome;
+  viewHome = function () {
+    var h = oldHome();
+    if (st.tab === 'retires' && only) {
+      var parts = h.split('<div class="card"');
+      var n = 0;
+      for (var i = 1; i < parts.length; i++) if (parts[i].indexOf('En attente') >= 0) n++;
+      if (!n) { only = false; return h; }
+      var out = parts[0].replace('📦 Retirés', '🆕 Nouveau restaurant').replace(/Ces restaurants n'apparaissent[\s\S]*?partout\./, 'Contrat signé : vérifie la fiche et les photos, puis active.');
+      for (var j = 1; j < parts.length; j++) {
+        out += (parts[j].indexOf('En attente') >= 0 ? '<div class="card"' : '<div class="card" style="display:none"') + parts[j];
+      }
+      return out;
+    }
+    return h.replace(/<button[^>]*data-t="retires"[^>]*>(?=\s*Voir et activer)/g, function (m) { return m.slice(0, -1) + ' data-pend="1">'; });
+  };
+})();
