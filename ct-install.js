@@ -19,3 +19,13 @@
     }, 4000);
   } catch (e) {}
 })();
+/* Test : avec ?install=1 dans l'adresse, affiche tout de suite un cadre de contrôle */
+(function () {
+  if (location.search.indexOf('install=1') < 0) return;
+  var ua = navigator.userAgent || '', off = '?';
+  try { off = localStorage.getItem('ct_install_off'); } catch (e) { off = 'erreur'; }
+  var d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:12px;right:12px;top:70px;z-index:99;padding:14px;border-radius:16px;background:#FF2E93;color:#fff;font:14px/1.4 sans-serif';
+  d.textContent = 'Test Cotable OK | safari=' + /Safari/.test(ua) + ' | installee=' + (window.navigator.standalone === true) + ' | ferme=' + off + ' | ' + ua.slice(0, 110);
+  document.body.appendChild(d);
+})();
