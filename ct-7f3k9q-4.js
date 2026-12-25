@@ -236,3 +236,34 @@
     return h.replace(/<button[^>]*data-t="retires"[^>]*>(?=\s*Voir et activer)/g, function (m) { return m.slice(0, -1) + ' data-pend="1">'; });
   };
 })();
+/* Accueil compact : toutes les rubriques sur un seul écran, les plus importantes en haut */
+(function () {
+  var ORDER = ['rap', 'val', 'verifs', 'res', 'tables', 'matchs', 'cal', 'resto', 'comp', 'girls', 'canc', 'com', 'photos', 'mod', 'msg'];
+  var oldHome = viewHome;
+  viewHome = function () {
+    var h = oldHome();
+    if (st.tab && st.tab !== 'home') return h;
+    var re = /<button data-act="tab" data-t="(\w+)"[^>]*min-height:150px[\s\S]*?<\/button>/g;
+    var tl = [], m;
+    while ((m = re.exec(h))) tl.push({ k: m[1], s: m[0] });
+    if (!tl.length) return h;
+    h = h.replace(re, '');
+    tl.sort(function (a, b) {
+      var i = ORDER.indexOf(a.k), j = ORDER.indexOf(b.k);
+      return (i < 0 ? 99 : i) - (j < 0 ? 99 : j);
+    });
+    var tiles = tl.map(function (t) {
+      return t.s.replace('min-height:150px;padding:14px;border-radius:24px;border:3px solid', 'min-height:92px;padding:6px 4px;border-radius:16px;border:2px solid')
+        .replace('font-size:19px', 'font-size:13px')
+        .replace('font-size:52px;display:block;line-height:1.1;margin-bottom:6px', 'font-size:28px;display:block;line-height:1.1;margin-bottom:2px')
+        .replace('font-size:14px', 'font-size:12px');
+    }).join('');
+    var pend = (h.match(/<div class="card" style="cursor:default;margin-top:10px;border-color:#FFC83D">[\s\S]*?<\/button><\/div>/g) || []);
+    pend.forEach(function (p) { h = h.replace(p, ''); });
+    h = h.replace(/<h3 style="font-size:20px;margin:0 0 8px">Rubriques<\/h3>/, '');
+    var g = h.replace(/<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px">\s*<\/div>/, function () {
+      return pend.join('') + '<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 14px">' + tiles + '</div>';
+    });
+    return g === h ? oldHome() : g;
+  };
+})();
