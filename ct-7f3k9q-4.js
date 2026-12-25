@@ -119,3 +119,44 @@
     keep();
   }, true);
 })();
+/* Restaurants retirés : cachés partout dans l'admin, regroupés dans une rubrique « Retirés » */
+(function () {
+  var gone = {};
+  function cut() {
+    (st.allRests || []).forEach(function (r) { if (r.active === false) gone[String(r.id)] = r; else delete gone[String(r.id)]; });
+    var has = false; for (var k in gone) { has = true; break; }
+    if (!has) return;
+    st.allRests = (st.allRests || []).filter(function (r) { return !gone[String(r.id)]; });
+    st.rests = (st.rests || []).filter(function (r) { return !gone[String(r.id)]; });
+    st.soirees = (st.soirees || []).filter(function (x) { return !gone[String(x.restaurant_id)]; });
+    st.menus = (st.menus || []).filter(function (m) { return !gone[String(m.restaurant_id)]; });
+    st.list = (st.list || []).filter(function (x) { return !gone[String(x.restaurant_id)]; });
+    if (gone[String(st.rid)]) st.rid = st.rests.length ? String(st.rests[0].id) : '';
+  }
+  function list() { var a = []; for (var k in gone) a.push(gone[k]); return a; }
+  var oldRender = render;
+  render = function () { cut(); return oldRender(); };
+  function viewRetires() {
+    var h = head() + '<h2 style="font-size:26px;color:#FFC83D;margin:4px 0 8px">📦 Retirés</h2><p class="muted" style="margin:0 0 8px">Ces restaurants n\'apparaissent plus nulle part dans l\'admin ni sur le site. « Remettre » les ramène partout.</p>';
+    var rs = list();
+    if (!rs.length) return h + '<p class="muted" style="margin-top:16px">Aucun restaurant retiré.</p></div>';
+    rs.forEach(function (r) {
+      var id = String(r.id);
+      h += '<div class="card" style="cursor:default;margin-top:12px;opacity:.85"><b style="font-size:18px">' + esc(r.name) + '</b> ' + pill('Retiré', '#8A8A99', '#fff') + '<p class="muted" style="margin:6px 0 0">' + esc(r.manager || 'gérant ?') + (r.phone ? ' · ' + esc(r.phone) : '') + '<br>' + esc(r.email || 'pas d\'email') + '</p>';
+      if (st.ask === 'rm' + id) h += '<div style="margin-top:8px;padding:10px;border-radius:12px;background:#3A0F25"><b>Remettre ce restaurant ?</b><br>' + btn('toggleresto', 'Oui, remettre', '#3DDC84', 'data-id="' + esc(id) + '" data-o="1"') + btn('ask', 'Non', '#4A2A8A', 'data-k=""') + '</div>';
+      else h += btn('ask', 'Remettre', '#3DDC84', 'data-k="rm' + esc(id) + '"');
+      h += '</div>';
+    });
+    return h + '</div>';
+  }
+  var oldHome = viewHome;
+  viewHome = function () {
+    if (st.tab === 'retires') return viewRetires();
+    var h = oldHome();
+    if (st.tab && st.tab !== 'home') return h;
+    var n = list().length;
+    var tile = '<button data-act="tab" data-t="retires" style="width:100%;min-height:70px;margin-top:6px;padding:12px;border-radius:20px;border:3px solid #4A2A8A;background:#2B1356;color:#fff;text-align:center;font-size:17px;font-weight:800">📦 Retirés<span style="font-weight:700;font-size:14px;color:#FFC83D"> · ' + n + '</span></button>';
+    var j = h.lastIndexOf('</div>');
+    return j < 0 ? h : h.slice(0, j) + tile + h.slice(j);
+  };
+})();
