@@ -68,3 +68,33 @@
     return h.replace(/<div style="margin-bottom:10px">(<button data-act="rest"[\s\S]*?<\/button>)+<\/div>/, '');
   };
 })();
+/* Interrupteur : ouvrir ou fermer le « Relevé par restaurant » de la commerciale */
+(function () {
+  function loadFlag(force) {
+    if (st.flagStmt !== undefined && !force) return;
+    st.flagStmt = null;
+    rpc('admin_get_flag', { p_key: 'agent_statement_open' }).then(function (v) { st.flagStmt = v === true; keep(); })
+      .catch(function () { st.flagStmt = false; st.toast = 'Impossible de lire l\'interrupteur (le SQL a-t-il été lancé ?).'; keep(); });
+  }
+  var oldHome2 = viewHome;
+  viewHome = function () {
+    var h = oldHome2();
+    if (st.tab && st.tab !== 'home') return h;
+    if (st.flagStmt === undefined && st.ok && st.loaded) loadFlag();
+    var open = st.flagStmt === true;
+    var card = '<div class="card" style="cursor:default;margin-top:14px"><b>Relevé de la commerciale</b> <span class="pill" style="background:' + (open ? '#3DDC84' : '#8A8A99') + ';color:#1B0B3A">' + (st.flagStmt === null || st.flagStmt === undefined ? '…' : (open ? 'Ouvert' : 'Fermé')) + '</span>' +
+      '<p class="muted" style="margin:6px 0 0">Quand c\'est fermé, sa rubrique « Relevé par restaurant » est grisée et vide.</p>' +
+      (st.flagStmt === null || st.flagStmt === undefined ? '' : btn('flagstmt', open ? 'Fermer' : 'Ouvrir', open ? '#3A0F25' : '#3DDC84')) + '</div>';
+    var j = h.lastIndexOf('</div>');
+    return j < 0 ? h : h.slice(0, j) + card + h.slice(j);
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act]') : null;
+    if (!el || el.getAttribute('data-act') !== 'flagstmt') return;
+    e.stopImmediatePropagation();
+    var want = !(st.flagStmt === true);
+    rpc('admin_set_flag', { p_key: 'agent_statement_open', p_value: want })
+      .then(function () { st.flagStmt = want; st.toast = want ? 'Relevé ouvert pour la commerciale.' : 'Relevé fermé pour la commerciale.'; keep(); })
+      .catch(function (x) { st.toast = 'Impossible : ' + x.message; keep(); });
+  }, true);
+})();
