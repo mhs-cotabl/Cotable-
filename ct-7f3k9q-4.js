@@ -267,3 +267,44 @@
     return g === h ? oldHome() : g;
   };
 })();
+/* Accès de la commerciale : interrupteur pour tout son espace + journal de ses connexions */
+(function () {
+  function load() {
+    if (st.accBusy) return;
+    st.accBusy = true;
+    rpc('admin_agent_access').then(function (j) { st.acc = j || { open: true, logins: [] }; st.accBusy = false; keep(); })
+      .catch(function () { st.acc = null; st.accBusy = false; });
+  }
+  function when(ts) {
+    try { return new Date(ts).toLocaleString('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; }
+  }
+  var oldHome = viewHome;
+  viewHome = function () {
+    var h = oldHome();
+    if (st.tab && st.tab !== 'home') return h;
+    if (st.acc === undefined && st.ok && st.loaded) load();
+    if (!st.acc) return h;
+    var open = st.acc.open !== false, lg = (st.acc.logins || []).slice(0, 5);
+    var c = '<div class="card" style="cursor:default;margin-top:10px"><b style="font-size:17px">Accès de la commerciale</b> ' + (open ? pill('Ouvert', '#3DDC84') : pill('Fermé', '#FF5C5C', '#FFFFFF'));
+    c += '<p class="muted" style="margin:6px 0 8px">Fermé : même avec son mot de passe, elle ne peut plus entrer.</p>';
+    if (open) {
+      if (st.ask === 'accclose') c += '<div style="padding:10px;border-radius:12px;background:#3A0F25"><b>Fermer tout son espace ?</b><br>' + btn('accset', 'Oui, fermer', '#FF5C5C', 'data-o="0"') + btn('ask', 'Non', '#4A2A8A', 'data-k=""') + '</div>';
+      else c += btn('ask', 'Fermer son accès', '#3A0F25', 'data-k="accclose"');
+    } else c += btn('accset', 'Rouvrir son accès', '#3DDC84', 'data-o="1"');
+    c += '<p style="margin:12px 0 4px;font-weight:700">Dernières connexions</p>';
+    if (!lg.length) c += '<p class="muted" style="margin:0">Aucune connexion pour le moment.</p>';
+    lg.forEach(function (x) { c += '<p class="muted" style="margin:0 0 2px">' + esc(when(x.at)) + (x.allowed === false ? ' · refusée (accès fermé)' : '') + '</p>'; });
+    c += '</div>';
+    var j = h.lastIndexOf('</div>');
+    return j < 0 ? h : h.slice(0, j) + c + h.slice(j);
+  };
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('[data-act="accset"]') : null;
+    if (!el) return;
+    e.stopImmediatePropagation(); e.preventDefault();
+    var o = el.getAttribute('data-o') === '1';
+    rpc('admin_set_agent_access', { p_open: o }).then(function () { st.ask = ''; st.acc = undefined; st.accBusy = false; load(); })
+      .catch(function (er) { st.toast = 'Impossible : ' + er.message; keep(); });
+  }, true);
+})();
+
